@@ -273,7 +273,9 @@ class Writer:
         self.counters[key] = self.counters.get(key, 0) + 1
         return f"{key}.{self.counters[key]}"
 
-    def read(self, cases, family: str, group: str, fmt: str, text=None, octets: bytes | None = None):
+    def read(
+        self, cases, family: str, group: str, fmt: str, text=None, octets: bytes | None = None
+    ):
         """A case reading ``text``, a string or a list of code points, or ``octets``."""
         if octets is not None:
             units = list(octets)
@@ -297,7 +299,9 @@ class Writer:
             scanned = ("accepted", scan_index(units))
             derived = ("accepted", derive_index(as_text))
         if scanned != derived:
-            raise SystemExit(f"{fmt} {text!r} {octets!r}: the scan answers {scanned}, the ABNF {derived}")
+            raise SystemExit(
+                f"{fmt} {text!r} {octets!r}: the scan answers {scanned}, the ABNF {derived}"
+            )
         case = {"id": self.next_id(family, group), "format": fmt}
         if octets is not None:
             case["octets"] = octets.hex()
@@ -309,7 +313,9 @@ class Writer:
             case["accepted"] = scanned[1]
             if fmt != "array-index":
                 case["written"] = self.written(fmt, scanned[1])
-                again = (scan_pointer if fmt == "pointer" else scan_fragment)(lc.code_points(case["written"]))
+                again = (scan_pointer if fmt == "pointer" else scan_fragment)(
+                    lc.code_points(case["written"])
+                )
                 assert again == scanned, (text, again)
                 if fmt == "pointer":
                     assert case["written"] == as_text, text
@@ -319,7 +325,9 @@ class Writer:
     def write(self, cases, family: str, group: str, fmt: str, tokens: list[str]):
         case = {"id": self.next_id(family, group), "format": fmt, "value": list(tokens),
                 "written": self.written(fmt, tokens)}  # fmt: skip
-        parsed = (scan_pointer if fmt == "pointer" else scan_fragment)(lc.code_points(case["written"]))
+        parsed = (scan_pointer if fmt == "pointer" else scan_fragment)(
+            lc.code_points(case["written"])
+        )
         assert parsed == ("accepted", list(tokens)), (tokens, parsed)
         self.add(cases, family, case)
 
@@ -373,14 +381,17 @@ def families() -> tuple[list[lc.Family], list[lc.Family]]:
 
 # RFC 6901 section 5's table, each text as the JSON string's value, and section 6's, each without
 # the "#" that separates the fragment from the rest of a URI.
-SECTION_5 = ["", "/foo", "/foo/0", "/", "/a~1b", "/c%d", "/e^f", "/g|h", "/i\\j", '/k"l', "/ ", "/m~0n"]
+SECTION_5 = ["", "/foo", "/foo/0", "/", "/a~1b", "/c%d", "/e^f", "/g|h", "/i\\j", '/k"l', "/ ", "/m~0n"]  # fmt: skip
 SECTION_6 = ["", "/foo", "/foo/0", "/", "/a~1b", "/c%25d", "/e%5Ef", "/g%7Ch", "/i%5Cj", "/k%22l",
              "/%20", "/m~0n"]  # fmt: skip
 
 
 def rfc_examples(w: Writer) -> None:
-    cases = w.family("rfc-examples", "RFC 6901's examples: section 5's pointers and section 6's"
-                     " fragments read to their tokens and written back, and section 4's ~01.")
+    cases = w.family(
+        "rfc-examples",
+        "RFC 6901's examples: section 5's pointers and section 6's"
+        " fragments read to their tokens and written back, and section 4's ~01.",
+    )
     for text in SECTION_5:
         w.read(cases, "rfc-examples", "section-5", "pointer", text)
     for text in SECTION_6:
@@ -396,12 +407,15 @@ def rfc_examples(w: Writer) -> None:
 
 
 def grammar(w: Writer) -> None:
-    cases = w.family("grammar", "Section 3's grammar: the empty pointer, empty tokens, each escape, and"
-                     " every ASCII character in a token, before the first separator and after a ~.")
+    cases = w.family(
+        "grammar",
+        "Section 3's grammar: the empty pointer, empty tokens, each escape, and"
+        " every ASCII character in a token, before the first separator and after a ~.",
+    )
     for text in ["", "/", "//", "///", "/a", "/a/", "/a//b", "//a", "/a/b/c", "/0", "/-",
                  "/~0", "/~1", "/~01", "/~10", "/~0~1", "/~1~0", "/~00", "/~11", "/~0/~1",
                  "a", "0", "~", "~0", "~1", " /", "a/b", "\\/a", ".", "./a",
-                 "/~", "/a~", "/~2", "/~/", "/~~", "/~~0", "/~0~", "/a/~", "/a~1b~", "/a/b~"]:
+                 "/~", "/a~", "/~2", "/~/", "/~~", "/~~0", "/~0~", "/a/~", "/a~1b~", "/a/b~"]:  # fmt: skip
         w.read(cases, "grammar", "productions", "pointer", text)
     for c in range(128):
         ch = chr(c)
@@ -411,8 +425,11 @@ def grammar(w: Writer) -> None:
 
 
 def escapes(w: Writer) -> None:
-    cases = w.family("escapes", "Every token of up to three of ~, 0, 1, / and a, so that each escape"
-                     " meets each of its neighbours, ~01 among them, read from the left.")
+    cases = w.family(
+        "escapes",
+        "Every token of up to three of ~, 0, 1, / and a, so that each escape"
+        " meets each of its neighbours, ~01 among them, read from the left.",
+    )
     for n in range(4):
         for parts in _product("~01/a", n):
             w.read(cases, "escapes", f"length-{n}", "pointer", "/" + "".join(parts))
@@ -428,8 +445,11 @@ def _product(alphabet, n):
 
 
 def first_fault(w: Writer) -> None:
-    cases = w.family("first-fault", "Texts with two faults, refused for the first in text order of the"
-                     " lowest layer: the fragment's grammar, then the encoding, then the pointer.")
+    cases = w.family(
+        "first-fault",
+        "Texts with two faults, refused for the first in text order of the"
+        " lowest layer: the fragment's grammar, then the encoding, then the pointer.",
+    )
     # Pointer text: a start of "/" or "a", then two places each holding nothing or a fault.
     faults = ["", "~2", "~", [0xD800], [0xDC00]]
     for start in "/a":
@@ -459,7 +479,7 @@ def first_fault(w: Writer) -> None:
                     continue
                 w.read(cases, "first-fault", "fragment", "fragment", f"{start}x{first}y/{second}z")
     for text in ["/%80 ", "/%80%", "/%80%G", "/~2%80", "a%80", "/~2 ", "/%7E2%", "a~", "/%C3/%", "/%C3/~",
-                 "/%7E", "/%7E%80", "%61%80", "a%"]:
+                 "/%7E", "/%7E%80", "%61%80", "a%"]:  # fmt: skip
         w.read(cases, "first-fault", "fragment-more", "fragment", text)
 
 
@@ -471,9 +491,12 @@ BEYOND = [0x80, 0x85, 0xA0, 0xE9, 0x301, 0x661, 0x7FF, 0x800, 0x2028, 0x2215, 0x
 
 
 def beyond_ascii(w: Writer) -> None:
-    cases = w.family("beyond-ascii", "Characters beyond ASCII and beyond the Basic Multilingual Plane: in"
-                     " a pointer each stands for itself, in a fragment each is refused unless"
-                     " percent-encoded as UTF-8, and none is a digit of an array index.")
+    cases = w.family(
+        "beyond-ascii",
+        "Characters beyond ASCII and beyond the Basic Multilingual Plane: in"
+        " a pointer each stands for itself, in a fragment each is refused unless"
+        " percent-encoded as UTF-8, and none is a digit of an array index.",
+    )
     for c in BEYOND:
         ch = chr(c)
         for text in [f"/a{ch}b", f"{ch}/", f"/~{ch}", f"/{ch}~", f"/{ch}{ch}/~x", f"/{ch}/{ch}"]:
@@ -481,29 +504,32 @@ def beyond_ascii(w: Writer) -> None:
     for c in BEYOND:
         ch = chr(c)
         encoded = "".join(f"%{o:02X}" for o in ch.encode("utf-8"))
-        for text in [f"/a{ch}", f"/{encoded}", f"/{encoded.lower()}", f"/{encoded}~", f"/{encoded}/{ch}"]:
+        for text in [f"/a{ch}", f"/{encoded}", f"/{encoded.lower()}", f"/{encoded}~", f"/{encoded}/{ch}"]:  # fmt: skip
             w.read(cases, "beyond-ascii", "fragment", "fragment", text)
     # A lone surrogate is a character beyond ASCII, which the fragment's grammar refuses first.
-    for cps in [[SLASH, 0xD800], [0xDC00], [SLASH, ord("~"), 0xDBFF], [SLASH, ord("a"), 0xDFFF, ord(" ")]]:
+    for cps in [[SLASH, 0xD800], [0xDC00], [SLASH, ord("~"), 0xDBFF], [SLASH, ord("a"), 0xDFFF, ord(" ")]]:  # fmt: skip
         w.read(cases, "beyond-ascii", "fragment-surrogate", "fragment", cps)
     for text in ["\u0660", "\u0661", "\u06f1", "\u0967", "\uff10", "\uff11", "\U0001d7ce", "\U0001d7cf",
-                 "\u00b9", "\u2460", "1\u0301", "\u2212" + "1", "\ufe63", "\uff0d", "1\u200b"]:
+                 "\u00b9", "\u2460", "1\u0301", "\u2212" + "1", "\ufe63", "\uff0d", "1\u200b"]:  # fmt: skip
         w.read(cases, "beyond-ascii", "index", "array-index", text)
     for cps in [[0xD800], [ord("1"), 0xDC00], [0xDBFF, ord("0")]]:
         w.read(cases, "beyond-ascii", "index-surrogate", "array-index", cps)
 
 
 def choice_lone_surrogates(w: Writer) -> None:
-    cases = w.family("choice-lone-surrogates", "A lone surrogate in a pointer's text, refused at itself"
-                     " whatever else is wrong, though section 3's unescaped range takes in its code"
-                     " point.")
+    cases = w.family(
+        "choice-lone-surrogates",
+        "A lone surrogate in a pointer's text, refused at itself"
+        " whatever else is wrong, though section 3's unescaped range takes in its code"
+        " point.",
+    )
     for s in (0xD800, 0xDBFF, 0xDC00, 0xDFFF):
         for cps in [[s], [SLASH, s], [SLASH, ord("a"), s, ord("b")], [SLASH, ord("a"), s],
                     [SLASH, 0x1F600, s], [SLASH, s, ord("/"), 0x1F600], [ord("a"), s],
-                    [SLASH, ord("~"), ord("x"), s], [SLASH, ord("~"), s], [SLASH, s, ord("~")]]:
+                    [SLASH, ord("~"), ord("x"), s], [SLASH, ord("~"), s], [SLASH, s, ord("~")]]:  # fmt: skip
             w.read(cases, "choice-lone-surrogates", "one", "pointer", cps)
     for cps in [[SLASH, 0xDC00, 0xD800], [SLASH, 0xD800, 0xD800], [SLASH, 0xDC00, 0xDC00],
-                [SLASH, 0xDBFF, ord("/"), 0xDC00]]:
+                [SLASH, 0xDBFF, ord("/"), 0xDC00]]:  # fmt: skip
         w.read(cases, "choice-lone-surrogates", "two", "pointer", cps)
 
 
@@ -516,9 +542,12 @@ ILL_FORMED = [b"\x80", b"\xbf", b"\xc0\x80", b"\xc1\xbf", b"\xc2", b"\xc2\x41", 
 
 
 def octets(w: Writer) -> None:
-    cases = w.family("octets", "Octets that are no UTF-8, read as a pointer's text and as a fragment:"
-                     " the text refuses the first octet of the first sequence not well-formed, the"
-                     " fragment the first octet beyond ASCII.")
+    cases = w.family(
+        "octets",
+        "Octets that are no UTF-8, read as a pointer's text and as a fragment:"
+        " the text refuses the first octet of the first sequence not well-formed, the"
+        " fragment the first octet beyond ASCII.",
+    )
     for bad in ILL_FORMED:
         for data in [bad, b"/a" + bad + b"b", b"/" + bad + b"/", b"/~2" + bad, b"a" + bad]:
             w.read(cases, "octets", "pointer", "pointer", octets=data)
@@ -528,33 +557,42 @@ def octets(w: Writer) -> None:
 
 
 def fragment_grammar(w: Writer) -> None:
-    cases = w.family("fragment-grammar", "RFC 3986's fragment: every ASCII character in a token and"
-                     " before the first separator, and a % not followed by two hexadecimal digits.")
+    cases = w.family(
+        "fragment-grammar",
+        "RFC 3986's fragment: every ASCII character in a token and"
+        " before the first separator, and a % not followed by two hexadecimal digits.",
+    )
     for c in range(128):
         ch = chr(c)
         w.read(cases, "fragment-grammar", "in-token", "fragment", f"/a{ch}b")
         w.read(cases, "fragment-grammar", "first", "fragment", f"{ch}/a")
     for text in ["%", "/%", "/%4", "/%41%", "/%41%4", "/%G0", "/%0G", "/%g0", "/%%", "/%%41",
                  "/% 1", "/%4/", "/%-1", "/%+1", "/%0x", "/%x0", "/a%", "%/", "%2", "/%4\u00e9",
-                 "/%\u0661\u0661", "/%\uff11\uff11"]:
+                 "/%\u0661\u0661", "/%\uff11\uff11"]:  # fmt: skip
         w.read(cases, "fragment-grammar", "percent", "fragment", text)
 
 
 def fragment_spellings(w: Writer) -> None:
-    cases = w.family("fragment-spellings", "Every ASCII character percent-encoded, in upper and lower"
-                     " case, read as itself and written with the fewest encodings, in upper case.")
+    cases = w.family(
+        "fragment-spellings",
+        "Every ASCII character percent-encoded, in upper and lower"
+        " case, read as itself and written with the fewest encodings, in upper case.",
+    )
     for c in range(128):
         w.read(cases, "fragment-spellings", "upper", "fragment", f"/a%{c:02X}")
         if any(d in "abcdef" for d in f"{c:02x}"):
             w.read(cases, "fragment-spellings", "lower", "fragment", f"/a%{c:02x}")
     for text in ["/%61", "%2F%61", "%2fa", "/%7E0", "/~%30", "/%7e%31", "/%21%24%26", "/%3F%40%3A",
-                 "/a%20b", "/%25", "/%2525", "/%7Ea", "%2F", "%2F%2F", "/%41%42%43", "/%5B%5D"]:
+                 "/a%20b", "/%25", "/%2525", "/%7Ea", "%2F", "%2F%2F", "/%41%42%43", "/%5B%5D"]:  # fmt: skip
         w.read(cases, "fragment-spellings", "spellings", "fragment", text)
 
 
 def fragment_escapes(w: Writer) -> None:
-    cases = w.family("fragment-escapes", "Every token of up to three of ~, %7E, 0, %31 and %2F: an"
-                     " encoded / separates tokens and an encoded ~ is an escape, read once decoded.")
+    cases = w.family(
+        "fragment-escapes",
+        "Every token of up to three of ~, %7E, 0, %31 and %2F: an"
+        " encoded / separates tokens and an encoded ~ is an escape, read once decoded.",
+    )
     for n in range(4):
         for parts in _product(["~", "%7E", "0", "%31", "%2F"], n):
             w.read(cases, "fragment-escapes", f"length-{n}", "fragment", "/" + "".join(parts))
@@ -565,22 +603,28 @@ BOUNDS = [0x80, 0x7FF, 0x800, 0xD7FF, 0xE000, 0xFFFF, 0x10000, 0x10FFFF]
 
 
 def percent_utf8(w: Writer) -> None:
-    cases = w.family("percent-utf8", "A fragment's percent-encoded octets read as UTF-8: each end of"
-                     " each length accepted, and each kind of ill-formed sequence refused at the"
-                     " character that writes its first octet.")
+    cases = w.family(
+        "percent-utf8",
+        "A fragment's percent-encoded octets read as UTF-8: each end of"
+        " each length accepted, and each kind of ill-formed sequence refused at the"
+        " character that writes its first octet.",
+    )
     for c in BOUNDS:
         encoded = "".join(f"%{o:02X}" for o in chr(c).encode("utf-8"))
         for text in [f"/{encoded}", f"/{encoded.lower()}", f"/a{encoded}b/{encoded}"]:
             w.read(cases, "percent-utf8", "well-formed", "fragment", text)
     for bad in ILL_FORMED:
         encoded = "".join(f"%{o:02X}" for o in bad)
-        for text in [f"/{encoded}", f"/a{encoded}b", f"{encoded}/", f"/~2{encoded}", f"/{encoded}~"]:
+        for text in [f"/{encoded}", f"/a{encoded}b", f"{encoded}/", f"/~2{encoded}", f"/{encoded}~"]:  # fmt: skip
             w.read(cases, "percent-utf8", "ill-formed", "fragment", text)
 
 
 def choice_fragment_input(w: Writer) -> None:
-    cases = w.family("choice-fragment-input", "The fragment read without the # that separates it from"
-                     " the rest of a URI, so that a text beginning with # is refused at it.")
+    cases = w.family(
+        "choice-fragment-input",
+        "The fragment read without the # that separates it from"
+        " the rest of a URI, so that a text beginning with # is refused at it.",
+    )
     for text in SECTION_6:
         w.read(cases, "choice-fragment-input", "section-6", "fragment", "#" + text)
     for text in ["##", "#%2F", "http://example.com/doc#/foo", "doc#/foo"]:
@@ -588,29 +632,38 @@ def choice_fragment_input(w: Writer) -> None:
 
 
 def array_index(w: Writer) -> None:
-    cases = w.family("array-index", "Section 4's array-index, its value and the token -: every ASCII"
-                     " character as a token, and tokens of digits, signs, points and spaces.")
+    cases = w.family(
+        "array-index",
+        "Section 4's array-index, its value and the token -: every ASCII"
+        " character as a token, and tokens of digits, signs, points and spaces.",
+    )
     for c in range(128):
         w.read(cases, "array-index", "character", "array-index", chr(c))
     for text in ["", "00", "01", "007", "10", "19", "20", "42", "99", "100", "101", "1000", "123456789",
                  "--", "-0", "-1", "+1", "+0", "1.0", "1.", ".1", "1e3", "1E3", " 1", "1 ", "0x1", "0X1",
-                 "1a", "a1", "1_000", "1,000", "~0", "~1", "0/", "/0", "0-", "-~", "9" * 15, "1" + "0" * 15]:
+                 "1a", "a1", "1_000", "1,000", "~0", "~1", "0/", "/0", "0-", "-~", "9" * 15, "1" + "0" * 15]:  # fmt: skip
         w.read(cases, "array-index", "token", "array-index", text)
 
 
 def choice_array_index_bound(w: Writer) -> None:
-    cases = w.family("choice-array-index-bound", "Array indexes at and beyond 2^53 - 1: each an index by"
-                     " section 4's grammar, with a value up to the bound and none beyond it.")
+    cases = w.family(
+        "choice-array-index-bound",
+        "Array indexes at and beyond 2^53 - 1: each an index by"
+        " section 4's grammar, with a value up to the bound and none beyond it.",
+    )
     for text in ["900719925474099", "9007199254740990", "9007199254740991", "9007199254740992",
                  "9007199254740993", "9999999999999999", "10000000000000000", "90071992547409910",
                  "9223372036854775807", "9223372036854775808", "18446744073709551615",
-                 "18446744073709551616", "1" + "0" * 100, "4294967295", "4294967296", "2147483648"]:
+                 "18446744073709551616", "1" + "0" * 100, "4294967295", "4294967296", "2147483648"]:  # fmt: skip
         w.read(cases, "choice-array-index-bound", "bound", "array-index", text)
 
 
 def writes(w: Writer) -> None:
-    cases = w.family("writes", "Tokens written as a pointer's text and as a fragment: every ASCII"
-                     " character as a token, escapes, empty tokens, and characters beyond ASCII.")
+    cases = w.family(
+        "writes",
+        "Tokens written as a pointer's text and as a fragment: every ASCII"
+        " character as a token, escapes, empty tokens, and characters beyond ASCII.",
+    )
     for fmt in ("pointer", "fragment"):
         for c in range(128):
             w.write(cases, "writes", f"{fmt}-character", fmt, [chr(c)])
@@ -618,51 +671,61 @@ def writes(w: Writer) -> None:
                        ["/0"], ["~/"], ["/~"], ["~~//"], ["0", "-"], ["a b"], ["%"], ["%25"], ["#"],
                        ["?:@!$&'()*+,;="], ["\u00e9"], ["e\u0301"], ["\U0001f600"], ["\u0080"],
                        ["\u07ff"], ["\u0800"], ["\uffff"], ["\U00010000"], ["\U0010ffff"],
-                       ["\u0000", "\u007f"], ["\u4e2d", "\u6587"], ["", "a", ""], ["a~b/c", "~0~1"]]:
+                       ["\u0000", "\u007f"], ["\u4e2d", "\u6587"], ["", "a", ""], ["a~b/c", "~0~1"]]:  # fmt: skip
             w.write(cases, "writes", fmt, fmt, tokens)
 
 
 def module_tables(w: Writer) -> None:
-    cases = w.family("module-tables", "The reads and refusals the Java module's TextParseTest,"
-                     " FragmentParseTest, ArrayIndexTest and ValueTest state, each answered here.")
+    cases = w.family(
+        "module-tables",
+        "The reads and refusals the Java module's TextParseTest,"
+        " FragmentParseTest, ArrayIndexTest and ValueTest state, each answered here.",
+    )
     for text in ["", "/", "//", "/a//b/", "/~01", "/~10", "/~0~1~0",
                  "/\u0000\u001f\u007f\u00e9\u20ac\U0001f600 #%?\\\"0-", "a", "a/b", "#/a", " /a", "~0",
                  "/~", "/a~", "/~2", "/~a", "/~/", "/~~0", "/a/~0~", "/~\U0001f600", "a~", "/~x/~y",
                  "/a~1b/c", "/x", "/a~0", "/\u00e9/\u20ac~0/\U0001f600", "/a~\n", "/a~1b/~0/", "/a/b/c",
-                 "/a/b", "/a/b/c~1d", "/a~1b//~0", "\u00e9", "/\u20ac~"]:
+                 "/a/b", "/a/b/c~1d", "/a~1b//~0", "\u00e9", "/\u20ac~"]:  # fmt: skip
         w.read(cases, "module-tables", "text", "pointer", text)
     for cps in [[SLASH, 0xD800], [SLASH, 0xDC00], [SLASH, 0xD800, ord("a")], [SLASH, 0xDC00, 0xD800],
-                [SLASH, 0x1F600, 0xDE00], [0xD800], [ord("a"), 0xD800], [SLASH, ord("~"), ord("x"), 0xDC00]]:
+                [SLASH, 0x1F600, 0xDE00], [0xD800], [ord("a"), 0xD800], [SLASH, ord("~"), ord("x"), 0xDC00]]:  # fmt: skip
         w.read(cases, "module-tables", "text-surrogate", "pointer", cps)
     for data in [b"/\x80", b"/a\xc0\x80", b"/\xc1\xbf", b"/\xe0\x80\x80", b"/\xed\xa0\x80", b"/\xf0\x80\x80\x80",
-                 b"/\xf4\x90\x80\x80", b"/\xf5\x80\x80\x80", b"/\xe2\x82", b"/\xe2ab", b"a\xff"]:
+                 b"/\xf4\x90\x80\x80", b"/\xf5\x80\x80\x80", b"/\xe2\x82", b"/\xe2ab", b"a\xff"]:  # fmt: skip
         w.read(cases, "module-tables", "octets", "pointer", octets=data)
     for text in ["", "#/foo", "#", "/azAZ09-._!$&'()*+,;=:@?", "/%5e", "/%5E", "%2F%61b%63", "/a%2Fb",
                  "%2fa/b", "%2F%2F", "/%7E0", "/~%31", "/%7e%30%31", "/%7E2", "/a%7E", "/~%32",
                  "/%C3%A9%E2%82%AC%F0%9F%98%80", "/ ", '/a"', "/a#b", "/a[", "/\u00e9", "/^", "/%", "/%2",
                  "/%G0", "/%0G", "/a%%41", "/%80", "/a%C3", "/%C3a", "/%E2%82%2F", "/%ED%A0%80", "/%C0%AF",
                  "/%F4%90%80%80", "a%80 ", "a%80%", "a~2%80", "a~2", "%41", "/a%2Fb~0", "/a%20b/~0", "/%31",
-                 "/a~1b/%7E0/"]:
+                 "/a~1b/%7E0/"]:  # fmt: skip
         w.read(cases, "module-tables", "fragment", "fragment", text)
     w.read(cases, "module-tables", "fragment-surrogate", "fragment", [SLASH, 0xD800])
     for text in ["0", "1", "9", "10", "123456789", "99999999999999999999999", "", "00", "01", "-", "-1", "+1",
                  "1.0", "1e3", " 1", "1 ", "0x1", "a", "\u0661", "\uff11", "1a", "42", "9007199254740991",
-                 "9007199254740992", "99999999999999999", "9223372036854775808", "--", "~", "12"]:
+                 "9007199254740992", "99999999999999999", "9223372036854775808", "--", "~", "12"]:  # fmt: skip
         w.read(cases, "module-tables", "index", "array-index", text)
     for tokens in [["a/b", "~", ""], ["~1"], ["/0"], ["~/"], ["a/b", "\u00e9\u20ac\U0001f600", "~"],
-                   ["abc"], ["a"], ["\U0001f600"], [""], ["a/b", "", "~"]]:
+                   ["abc"], ["a"], ["\U0001f600"], [""], ["a/b", "", "~"]]:  # fmt: skip
         w.write(cases, "module-tables", "pointer-written", "pointer", tokens)
-    for tokens in [["a/b", "%", "\u00e9", "\U0001f600", "~", "?:@!"], ["a b", "\u00e9", "~/"], ["a b", "\u00e9"]]:
+    for tokens in [
+        ["a/b", "%", "\u00e9", "\U0001f600", "~", "?:@!"],
+        ["a b", "\u00e9", "~/"],
+        ["a b", "\u00e9"],
+    ]:
         w.write(cases, "module-tables", "fragment-written", "fragment", tokens)
 
 
 def sampled(w: Writer) -> None:
-    cases = w.family("sampled", "Pointers and fragments of random tokens, and each with one character"
-                     " replaced, removed or added at random, seeded so that every run draws the same.")
+    cases = w.family(
+        "sampled",
+        "Pointers and fragments of random tokens, and each with one character"
+        " replaced, removed or added at random, seeded so that every run draws the same.",
+    )
     rng = random.Random(6901)
-    alphabet = ["a", "b", "0", "1", "~", "/", " ", "%", "#", "-", "\u00e9", "\U0001f600", "\u0000", "?"]
+    alphabet = ["a", "b", "0", "1", "~", "/", " ", "%", "#", "-", "\u00e9", "\U0001f600", "\u0000", "?"]  # fmt: skip
     mutations = ["~", "/", "0", "1", "2", "a", "%", " ", "#", "\u00e9", "\U0001f600", "%7E", "%2F", "%C3",
-                 "%41", "%"]
+                 "%41", "%"]  # fmt: skip
     for fmt in ("pointer", "fragment"):
         for _ in range(75):
             tokens = ["".join(rng.choice(alphabet) for _ in range(rng.randrange(4)))
