@@ -1,0 +1,18 @@
+{"family": "choice-array-index-bound", "about": "Array indexes at and beyond 2^53 - 1: each an index by section 4's grammar, with a value up to the bound and none beyond it.", "cases": [
+{"id": "choice-array-index-bound.bound.1", "format": "array-index", "input": "900719925474099", "accepted": {"after_last": false, "array_index": true, "value": 900719925474099}},
+{"id": "choice-array-index-bound.bound.2", "format": "array-index", "input": "9007199254740990", "accepted": {"after_last": false, "array_index": true, "value": 9007199254740990}},
+{"id": "choice-array-index-bound.bound.3", "format": "array-index", "input": "9007199254740991", "accepted": {"after_last": false, "array_index": true, "value": 9007199254740991}},
+{"id": "choice-array-index-bound.bound.4", "format": "array-index", "input": "9007199254740992", "accepted": {"after_last": false, "array_index": true}},
+{"id": "choice-array-index-bound.bound.5", "format": "array-index", "input": "9007199254740993", "accepted": {"after_last": false, "array_index": true}},
+{"id": "choice-array-index-bound.bound.6", "format": "array-index", "input": "9999999999999999", "accepted": {"after_last": false, "array_index": true}},
+{"id": "choice-array-index-bound.bound.7", "format": "array-index", "input": "10000000000000000", "accepted": {"after_last": false, "array_index": true}},
+{"id": "choice-array-index-bound.bound.8", "format": "array-index", "input": "90071992547409910", "accepted": {"after_last": false, "array_index": true}},
+{"id": "choice-array-index-bound.bound.9", "format": "array-index", "input": "9223372036854775807", "accepted": {"after_last": false, "array_index": true}},
+{"id": "choice-array-index-bound.bound.10", "format": "array-index", "input": "9223372036854775808", "accepted": {"after_last": false, "array_index": true}},
+{"id": "choice-array-index-bound.bound.11", "format": "array-index", "input": "18446744073709551615", "accepted": {"after_last": false, "array_index": true}},
+{"id": "choice-array-index-bound.bound.12", "format": "array-index", "input": "18446744073709551616", "accepted": {"after_last": false, "array_index": true}},
+{"id": "choice-array-index-bound.bound.13", "format": "array-index", "input": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "accepted": {"after_last": false, "array_index": true}},
+{"id": "choice-array-index-bound.bound.14", "format": "array-index", "input": "4294967295", "accepted": {"after_last": false, "array_index": true, "value": 4294967295}},
+{"id": "choice-array-index-bound.bound.15", "format": "array-index", "input": "4294967296", "accepted": {"after_last": false, "array_index": true, "value": 4294967296}},
+{"id": "choice-array-index-bound.bound.16", "format": "array-index", "input": "2147483648", "accepted": {"after_last": false, "array_index": true, "value": 2147483648}}
+]}
