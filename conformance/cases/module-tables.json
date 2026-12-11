@@ -1,4 +1,4 @@
-{"family": "module-tables", "about": "The reads and refusals the Java module's TextParseTest, FragmentParseTest, ArrayIndexTest and ValueTest state, each answered here.", "cases": [
+{"family": "module-tables", "about": "Reads, refusals and writes first stated as one port's test tables, each answered here as every other case is: no port is the reference.", "cases": [
 {"id": "module-tables.text.1", "format": "pointer", "input": "", "accepted": [], "written": ""},
 {"id": "module-tables.text.2", "format": "pointer", "input": "/", "accepted": [""], "written": "/"},
 {"id": "module-tables.text.3", "format": "pointer", "input": "//", "accepted": ["", ""], "written": "//"},

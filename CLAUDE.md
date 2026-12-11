@@ -14,14 +14,13 @@ this repository for changes and updates the website from them, so what is on `ma
 website's source. The manager does not edit the website: what the website should say is written
 here.
 
-The project is being set up. The library is being prepared within the TSON implementations for
-Java and TypeScript, which write and confirm it first, and it moves to the ports here once they
-have confirmed it. Until then no port holds an implementation, the conformance suite holds its
-stated cases and not the comparison of ports, and nothing is released.
+The project is being set up. The library is written first in Java and in TypeScript, in the
+implementations it is extracted from, and moves to the ports' repositories here once both have
+confirmed it. Until it moves, the conformance suite holds its stated cases and not the comparison
+of ports, and nothing is released.
 
-What the library answers is not settled here. It is settled when the library moves, and each
-question joins `docs/surface.md` then. A question of it before that is a proposal, and an issue
-here.
+What the library answers is what the stated cases state, and `docs/surface.md` names each question
+in each port. A change to either before the library moves is a proposal, and an issue here.
 
 ## The ports
 
@@ -62,9 +61,9 @@ A new port's directory is `../ltr8-jsonpointer-<language>` and its repository
   functions over it. Where the host has no such type, or its type cannot hold any JSON Pointer
   exactly, the port defines its own. The ports agree in their answers, not in their types.
 - **A parser refuses with a typed syntax exception** that carries a stable reason code and an
-  index, and nothing returns null. The reason and the index are the contract between ports; the
-  message is each port's own. A check that answers a boolean, with no exception, may stand beside
-  a parser.
+  index. The reason and the index are the contract between ports; the message is each port's own.
+  Beside it may stand a read that answers nothing where it refuses, an absent value in the host's
+  idiom, and a check that answers a boolean, as the conformance contract's entry points list.
 - **All work goes through a pull request**, here and in every port. Nothing is committed to `main`
   directly, and `main` is protected so that it takes only a pull request whose checks passed.
 - **A pull request of code is assessed by an agent that did not write it.** The assessor is given
