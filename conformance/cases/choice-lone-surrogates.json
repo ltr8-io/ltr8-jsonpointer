@@ -1,4 +1,4 @@
-{"family": "choice-lone-surrogates", "about": "A lone surrogate in a pointer's text, refused at itself whatever else is wrong, though section 3's unescaped range takes in its code point.", "cases": [
+{"family": "choice-lone-surrogates", "about": "A lone surrogate in a pointer's text, refused at itself whatever else is wrong, and in a token to write, refused, though section 3's unescaped range takes in its code point.", "cases": [
 {"id": "choice-lone-surrogates.one.1", "format": "pointer", "input": [55296], "refused": {"reason": "ENCODING", "index": 0}},
 {"id": "choice-lone-surrogates.one.2", "format": "pointer", "input": [47, 55296], "refused": {"reason": "ENCODING", "index": 1}},
 {"id": "choice-lone-surrogates.one.3", "format": "pointer", "input": [47, 97, 55296, 98], "refused": {"reason": "ENCODING", "index": 2}},
@@ -42,5 +42,21 @@
 {"id": "choice-lone-surrogates.two.1", "format": "pointer", "input": [47, 56320, 55296], "refused": {"reason": "ENCODING", "index": 1}},
 {"id": "choice-lone-surrogates.two.2", "format": "pointer", "input": [47, 55296, 55296], "refused": {"reason": "ENCODING", "index": 1}},
 {"id": "choice-lone-surrogates.two.3", "format": "pointer", "input": [47, 56320, 56320], "refused": {"reason": "ENCODING", "index": 1}},
-{"id": "choice-lone-surrogates.two.4", "format": "pointer", "input": [47, 56319, 47, 56320], "refused": {"reason": "ENCODING", "index": 1}}
+{"id": "choice-lone-surrogates.two.4", "format": "pointer", "input": [47, 56319, 47, 56320], "refused": {"reason": "ENCODING", "index": 1}},
+{"id": "choice-lone-surrogates.pointer-value.1", "format": "pointer", "value": ["a", [55296]], "refused": {"reason": "ENCODING"}},
+{"id": "choice-lone-surrogates.pointer-value.2", "format": "pointer", "value": [[56320]], "refused": {"reason": "ENCODING"}},
+{"id": "choice-lone-surrogates.pointer-value.3", "format": "pointer", "value": [[55296, 97]], "refused": {"reason": "ENCODING"}},
+{"id": "choice-lone-surrogates.pointer-value.4", "format": "pointer", "value": [[97, 56319], "b"], "refused": {"reason": "ENCODING"}},
+{"id": "choice-lone-surrogates.pointer-value.5", "format": "pointer", "value": [[128512, 56320]], "refused": {"reason": "ENCODING"}},
+{"id": "choice-lone-surrogates.pointer-value.6", "format": "pointer", "value": [[56320, 55296]], "refused": {"reason": "ENCODING"}},
+{"id": "choice-lone-surrogates.pointer-value.7", "format": "pointer", "value": ["", [57343]], "refused": {"reason": "ENCODING"}},
+{"id": "choice-lone-surrogates.pointer-value.8", "format": "pointer", "value": [[126, 55296, 47]], "refused": {"reason": "ENCODING"}},
+{"id": "choice-lone-surrogates.fragment-value.1", "format": "fragment", "value": ["a", [55296]], "refused": {"reason": "ENCODING"}},
+{"id": "choice-lone-surrogates.fragment-value.2", "format": "fragment", "value": [[56320]], "refused": {"reason": "ENCODING"}},
+{"id": "choice-lone-surrogates.fragment-value.3", "format": "fragment", "value": [[55296, 97]], "refused": {"reason": "ENCODING"}},
+{"id": "choice-lone-surrogates.fragment-value.4", "format": "fragment", "value": [[97, 56319], "b"], "refused": {"reason": "ENCODING"}},
+{"id": "choice-lone-surrogates.fragment-value.5", "format": "fragment", "value": [[128512, 56320]], "refused": {"reason": "ENCODING"}},
+{"id": "choice-lone-surrogates.fragment-value.6", "format": "fragment", "value": [[56320, 55296]], "refused": {"reason": "ENCODING"}},
+{"id": "choice-lone-surrogates.fragment-value.7", "format": "fragment", "value": ["", [57343]], "refused": {"reason": "ENCODING"}},
+{"id": "choice-lone-surrogates.fragment-value.8", "format": "fragment", "value": [[126, 55296, 47]], "refused": {"reason": "ENCODING"}}
 ]}

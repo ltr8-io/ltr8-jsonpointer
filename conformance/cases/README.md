@@ -7,10 +7,21 @@ reader's author needs. Its first sections are the contract every ltr8 hub's suit
 for byte with ltr8-io-standards' `docs/case-format.md`; the later ones are this hub's formats,
 values, reasons and families.
 
-A port reads the suite at a hub commit it pins. Until the library moves to its ports, the TSON
-implementations, which build it first, read this directory from a sibling checkout.
+A port reads the suite at a hub commit it pins, or from a checkout the hub's checker has passed.
+
+The cases are written to version 2 of the case format.
 
 <!-- common: begin -->
+## The version
+
+This is version 2 of the case format. The version is raised when a reader written to the last one
+would misread a case. The hub's README states the version its cases are written to on a line of
+its own, before this contract, reading exactly `The cases are written to version N of the case
+format.`, and the hub's checker holds that line to the version it checks. A reader states the
+versions it reads. It finds that line first, and a suite with no such line, or of a version it
+does not read, is refused as a fault whose message names the version found and the versions the
+reader reads; no case of it is judged.
+
 ## Discovery
 
 The suite is every regular file in this directory whose name ends in `.json`, matched
@@ -26,8 +37,8 @@ A file is ASCII alone: every byte is a printable ASCII character (0x20 to 0x7E) 
 (0x0A), and there is no byte order mark. It is strict JSON (RFC 8259): no object holds a key
 twice, no number is `NaN` or `Infinity`, and nothing follows the object but its final line feed.
 `null` appears nowhere. A reader's JSON parser may keep the last of a repeated key, so a reader is
-not asked to catch one: the hub's own checker does, and a port reads a pinned commit that passed
-it.
+not asked to catch one: the hub's own checker does, and a port reads a pinned commit, or a checkout
+the hub's checker has passed.
 
 A file is one JSON object with exactly these keys:
 
@@ -67,7 +78,11 @@ A case is a JSON object with these keys, in this order:
   reads a text to a value, writes a value as text, or both.
 - `options`: absent, or an object of the options the question is asked under, each named and
   valued as this README's table of options says for the format. An option the object does not
-  name is unset. Which reads the question is asked of follows from it (Judging a case).
+  name is unset. Which reads the question is asked of follows from it (Judging a case). An
+  option whose value is a list is the set the list holds, never a way of saying the option is
+  unset. A list this README says admits what it holds admits nothing when it is empty, so no
+  parser is made with it and the case refuses the options; a list that excludes what it holds
+  excludes nothing when it is empty, and the parser is made as the options are written.
 - At most one of:
   - `input`: a text value (below), read by the format.
   - `octets`: a string of lower-case base16 digits, the octets read by a format this README says
@@ -83,21 +98,26 @@ A case is a JSON object with these keys, in this order:
   - `reason`, a string, one of the format's reasons in this README, and `index`, an integer of
     zero or more. With `input` or `octets`, the port refuses the text with its syntax refusal, of
     that reason, at that index, and `index` is absent exactly where this README says the reason
-    names no position. With `value`, the port's writer refuses the value with its refusal of that
-    reason, and `index` is absent: a value has no position.
+    names no position. With `value`, the port's writer refuses the value, and `index` is absent: a
+    value has no position. The reason is the case's name for why the value is refused, and a
+    port's writer refusal need not carry it as data (Judging a case).
   - `constraint`, a string, the name of the option the value read breaks, as `options` names it,
     or of a rule this README lists for the format: one its parser holds every value to, which no
     option sets. The text is of the format, and the port refuses its value with its constraint
-    refusal, naming that option or rule.
+    refusal, naming that option or rule. A port names a constraint as it names the option or the
+    rule, in its own casing: `allow_idn` is `ALLOW_IDN` or `allowIdn`, and nothing else.
   - `options`, the value `true`: building a parser with the case's options is refused.
-- `accepted`: the value read, in the shape this README gives the format. A format that asks only
-  whether a text is of it reads no value, and its `accepted` is `true`.
+- `accepted`: the value read, in the shape this README gives the format. A format that answers
+  only whether a text is of it reads no value: its `accepted` is `true` where the text is of it
+  and `false` where it is not, and its `refused` is only ever the options.
 - `written`: a text value, the text the format writes for the value: the value read, for a case
   with `input` or `octets`, or `value`.
 
 ## Text values
 
-A text value is a sequence of Unicode code points, written in one of two ways:
+A text value is a sequence of Unicode code points. Every string in a case is one: an `input`, a
+`written`, and any string within a `value`, an `accepted` or an option. Each is written in one of
+two ways:
 
 - a JSON string, whose escapes the reader's JSON parser decodes. A string never holds a lone
   surrogate, escaped or not; a surrogate pair's escapes denote the one supplementary code point
@@ -107,8 +127,15 @@ A text value is a sequence of Unicode code points, written in one of two ways:
   surrogate directly followed by a low one.
 
 "Exactly when" holds both ways: an array that holds no lone surrogate, the empty array among them,
-is a fault, and so is a string that holds a lone surrogate. A port whose string type cannot hold a
-lone surrogate declares that it lacks the capability `lone_surrogates` (below).
+is a fault where a text is, and so is a string that holds a lone surrogate. No shape a hub gives a
+value holds an array of integers one of which is from 55296 to 57343 (U+D800 to U+DFFF) but as a
+text, so a reader tells a text written as an array by its content. A port whose string type
+cannot hold a lone surrogate declares that it lacks the capability `lone_surrogates` (below).
+
+A text that holds a lone surrogate has no octets: no UTF-8 encodes it, and it is never read as
+octets. An encoder that writes U+FFFD in its place, as JavaScript's `TextEncoder` and Java's
+`String.getBytes` do, gives the octets of another text, so a reader that reads a case's `input`
+as its UTF-8 octets asks no such read of such an input.
 
 ## Indexes and lengths
 
@@ -118,7 +145,8 @@ supplementary character counting as one; the end of the text is its length. Wher
 the octet index of the code-point index `i` is the length of the UTF-8 encoding of the text's
 first `i` code points. A port whose own index counts another unit, UTF-16 units in Java and
 JavaScript or octets in Go and Rust, converts it before comparing. The conversion is exact: an
-index stands before a character or at the end, never inside one.
+index stands before a character or at the end, never inside one. A port's index that falls
+outside the text, or inside a character, fails the case: the reader never reads it as no index.
 
 A length a format judges a text by, a whole number of quanta or a maximum, counts code points too,
 unless this README says otherwise for the format. Most texts are ASCII, where every unit agrees. A
@@ -128,42 +156,64 @@ the option, and not the text's.
 ## Judging a case
 
 A case with no `options` is asked of every read the port has for the format: its plain reads and a
-parser made with no option. A case with `options` is asked of the parser made with them alone. Of
-each, the reader asks the question through every entry point it gives the format: the read that
-refuses by raising, each read that answers without raising (an optional, a boolean), and a read of
-a range of a larger text where the port has one, the index then counted from the start of the
-larger text. It holds each to the case:
+parser made with no option. A case with `options` is asked of the parser made with them alone.
+The questions a port may answer for a format are these, and the hub's `docs/surface.md` gives each
+port's name for each:
+
+- a read that raises a refusal;
+- a read that answers nothing where it refuses, an absent value;
+- a read that answers whether the text is of the format;
+- a read of octets;
+- a read of a range of a larger text, where both a refusal's index and an accepted read's end
+  count from the larger text's start;
+- the making of a parser from options;
+- the judgement of a value by the options, which answers the option or rule it breaks, or none;
+- why and where a text is refused, answered without raising;
+- a write.
+
+A reader asks a case through every one of these its port has. A port that lacks a read of a range
+or a refusal answered without raising skips no case for it, and declares nothing; a port that
+cannot answer a case at all declares a capability (below). The reader holds each answer to the
+case:
 
 - **Refused, with a reason.** The raising read raises the port's syntax refusal for the format,
   whose reason is the case's and whose index is the case's, or has none where the case states
-  none. Every other entry point refuses. A port that gives the format no raising read, only a
-  boolean or an optional, is held to the verdict alone: the reason, which this README then names
-  itself, and the index are checked only where this README says how the port answers them.
+  none. The refusal answered without raising gives the same. Every other read refuses. A port that
+  gives the format no raising read, only a boolean or an absent value, is held to the verdict
+  alone.
 - **Refused, with a constraint.** The raising read raises the port's constraint refusal, naming
-  the case's option or rule. Every other entry point refuses.
-- **Refused, the options.** Building the parser with the case's options is refused. This is a
+  the case's option or rule. The judgement by the case's options of the value read with none
+  names the same. Every other read refuses.
+- **Refused, the options.** Making the parser with the case's options is refused. This is a
   verdict alone: a case never states why options admit nothing, and the names a port gives to why
   are its own, in its language's idiom.
-- **Accepted.** Every entry point accepts, and the value read equals `accepted` as this README says
-  for the format. Where the case holds `written`, the port's writer for the format, given the value
-  read, writes exactly that text.
+- **Accepted.** Every read accepts, and the value read equals `accepted` as this README says for
+  the format; the judgement of it by the case's options names nothing. Where the case holds
+  `written`, the port's writer for the format, given the value read, writes exactly that text. A
+  format that answers whether answers `true` or `false` through every read, as `accepted` states.
 - **A value.** The reader makes the port's value from `value`, as this README says, and writes it:
-  the text is exactly `written`, or the writer refuses with the reason `refused` names.
+  the text is exactly `written`, or the writer refuses. A writer's refusal is held to the verdict
+  alone: it is the port's own error, which need not carry the reason as data, and the reader fails
+  the case only where the value is written.
 
-Raising anything else, a refusal of another type or reason, or any abnormal end, fails the case.
-A case passes when all of this holds. Where this README allows a port another answer, a rule that
-names the port's entry in the hub's `docs/differences.md` and allows that and nothing wider, a
-reader holds the port to the rule.
+What a read's refusal carries, by this contract, is its reason and its index, or its constraint. Its
+message, the text it quotes, the value it refused and its cause are each port's own, and no case
+states them. Raising anything else, a refusal of another type or reason, or any abnormal end, fails
+the case. A case passes when all of this holds. Where this README allows a port another answer, a
+rule that names the port's entry in the hub's `docs/differences.md` and allows that and nothing
+wider, a reader holds the port to the rule.
 
 ## Capabilities
 
 A capability is a question some cases ask that a port may be unable to ask. A case's content marks
-each capability it asks, and there are three kinds:
+each capability it asks, and there are four kinds:
 
 - `octets`: a case holding `octets`. Reading octets is optional for a port.
-- `lone_surrogates`: a case whose `input` or `written` is an array of code points.
+- `lone_surrogates`: a case holding a text written as an array of code points, anywhere.
 - a writer's reason, named as the reason is: a `value` case refused for that reason. A port whose
   value cannot hold what the writer refuses for that reason lacks it.
+- a capability of the hub's own, which its README states in one sentence: what in a case's content
+  marks it, and what a port lacks that cannot ask it.
 
 The hub's README lists each capability a case of its suite marks, under the heading
 `## The capabilities`, in a table of one row a capability: its name in backquotes, then the number
@@ -177,7 +227,10 @@ fails the reader, and so does a skip that no declaration marks. No other case is
 A family's name says the format it asks and what it aims at. A family whose answers rest on a
 choice the library makes where its standard leaves one open, or on a place where the library
 departs from its standard, is named `choice-…`, and its row in this README's table names the
-document that makes the choice. Every other family's answers are the standard's.
+document that makes the choice. Where such a choice is met within a family of the standard's
+answers, this README lists it instead, under the heading `## The choices`, in a table of one row a
+choice whose last cell names, each in backquotes, the ids of the cases that rest on it; the hub's
+checker holds each id to the suite. Every other answer is the standard's.
 
 A case on which a port and the standard, or the suite's own derivation, disagree is not in the
 suite. It is in `../disputed/`, laid out as a family's file, each case holding after its other keys
@@ -189,6 +242,7 @@ that directory; it waits for the owner's ruling, and then moves into the suite o
 A reader fails, as a fault of the suite and not as a case, on anything this README does not
 describe:
 
+- in the README: no line stating the version, or a version the reader does not read;
 - in the directory: an entry whose name ends in `.json` that is not a regular file; no file; no
   case in any file;
 - in a file: a byte that is neither printable ASCII nor a line feed, or a byte order mark; a breach
@@ -198,7 +252,7 @@ describe:
   missing; a case holding two of `input`, `octets` and `value`, or two of `refused`, `accepted` and
   `written` where one is allowed;
 - a value of the wrong kind: a number that is no integer, a string holding a lone surrogate, an
-  array of code points holding none, an `octets` that is no lower-case base16;
+  array of code points holding none where a text is, an `octets` that is no lower-case base16;
 - a format, an option, a reason or a constraint this README does not list for the format;
 - an id not of the form `FAMILY.NAME` of its file's family, or an id that appears twice.
 
@@ -225,16 +279,19 @@ pointer against one: section 4's evaluation and section 7's error handling are a
 | `fragment` | a URI fragment identifier, from text or from its ASCII octets | the fragment of tokens | section 6 |
 | `array-index` | one reference token, decoded | nothing | section 4 |
 
-Every accepted case of `pointer` and `fragment` holds `written`. Every case of `array-index` is
-accepted: a token that is no array index is answered so, not refused.
+Every accepted case of `pointer` and `fragment` holds `written`. `array-index` answers questions
+of a token and reads no text: its input is a token as a value holds it, and every case of it is
+accepted, a token that is no array index answered so, not refused.
 
 ### The value
 
 The value of `pointer` and `fragment` is the pointer's reference tokens, in order: an array of
 strings, each a token decoded, with no escape and no percent-encoding. `[]` is the empty pointer
 and `[""]` the pointer of one empty token. `accepted` and `value` are such arrays, and a port's
-value equals one where it holds the same tokens in the same order. No token holds a lone
-surrogate: a port refuses to make such a pointer, and no case asks it to.
+value equals one where it holds the same tokens in the same order. No token of a pointer holds a
+lone surrogate, so no `accepted` holds one. A `value` whose token holds one, that token written
+as its code points (`["a", [55296]]` is two tokens), is refused for `ENCODING` with no index and
+no `written`: a port refuses to make such a pointer, and so has none to write.
 
 ### The text
 
@@ -251,6 +308,8 @@ character beyond ASCII among them.
   its cases. Octets are UTF-8 by RFC 3629, which encodes no surrogate.
 - **Writing** puts a `/` before each token, writes `~` as `~0` and `/` as `~1`, and every other
   character as itself. A pointer has exactly one text, so the text written is the text read.
+  Where a port's value is the pointer's text, the writer given the value read is that text
+  written again from its tokens.
 
 ### The fragment
 
@@ -258,7 +317,10 @@ The text of `fragment` is RFC 3986's `fragment` production (section 3.5), **with
 that separates it from the rest of a URI: what a URI parser hands back as the fragment. A `#` is
 refused like any other character the production does not admit, so `#/foo` is refused at its
 first character. That the input holds no `#` is this README's choice, and the
-`choice-fragment-input` family holds its cases.
+`choice-fragment-input` family holds its cases. It is not the WHATWG URL Standard's `hash`, which
+keeps the `#` and leaves `^`, `|`, `\`, `[`, `]`, `{` and `}` as written; this format refuses each
+of those as `CHARACTER`, so a fragment taken from that parser is read with its `#` removed and may
+still be refused.
 
 - **The characters** admitted are the letters and digits of ASCII, ``-._~!$&'()*+,;=:@/?``, and
   `%` followed by two hexadecimal digits of either case. Anything else is refused, a space, `#`,
@@ -269,7 +331,9 @@ first character. That the input holds no `#` is this README's choice, and the
   `~0`, and `%41` is `A` (section 6: the text is UTF-8 with what the production does not admit
   percent-encoded, so decoding every encoding is the way back).
 - **Octets read as a fragment** are its characters, one an octet, so an octet beyond ASCII is a
-  character the grammar refuses.
+  character the grammar refuses. A reader that reads a fragment case's `input` as octets reads its
+  UTF-8: every refusal of a fragment falls at or before its first character beyond ASCII, and no
+  accepted fragment holds one, so the index is the same in code points and in octets.
 - **Writing** gives the text in UTF-8, each octet the production admits as itself and every other
   as `%` and two upper-case hexadecimal digits (RFC 3986 section 2.1; section 6's table): the
   spelling with the fewest encodings. So the fragment written may differ from the one read; the
@@ -289,7 +353,23 @@ text, so `~0` is the two characters `~` and `0`. `accepted` is an object of thes
 Section 4 bounds no index. That an index beyond 2^53 - 1 has no value is this README's choice:
 it is the greatest integer every port holds exactly, JavaScript's number included, and no array a
 JSON document holds reaches it. The `choice-array-index-bound` family holds its cases. A port
-answers no value in its own idiom; the Java port's `arrayIndex` answers -1.
+answers no value in its own idiom, as [`../../docs/differences.md`](../../docs/differences.md)
+lists.
+
+## The questions every accepted case asks
+
+A pointer has exactly one text, so its text and its tokens each give the other, and a port may hold
+either as its value. A fragment has many spellings of one pointer, so a `fragment` case states the
+tokens it reads to, and its `written` is one spelling among them. Beside the reads, a reader asks
+the port these of every accepted case of `pointer` and `fragment`:
+
+- the writer given the pointer read writes exactly `written`, and `written` read again by the
+  case's format is the same pointer;
+- the pointer made from the `accepted` tokens, asked for its tokens, answers them;
+- where there is a token, the text of the pointer's parent is the text of all its tokens but the
+  last, and the parent's child with the last token is the pointer;
+- the pointer of no tokens has the empty text;
+- of a `fragment` case, the pointer read equals the pointer made from its `accepted` tokens.
 
 ## The layers, and the refusal given
 
@@ -310,15 +390,16 @@ always the pointer's first.
 |---|---|---|---|
 | `CHARACTER` | `fragment` | a character the fragment's grammar does not admit | that character |
 | `PERCENT` | `fragment` | a `%` not followed by two hexadecimal digits, the end of the text included | the `%` |
-| `ENCODING` | `pointer`, `fragment` | in a text, a lone surrogate; in octets, and in the octets a fragment stands for, a sequence that is not well-formed UTF-8 | the surrogate; the first octet of that sequence, which in a fragment is the character that writes it, the `%` where it is encoded |
+| `ENCODING` | `pointer`, `fragment` | in a text, a lone surrogate; in octets, and in the octets a fragment stands for, a sequence that is not well-formed UTF-8; in a token to write, a lone surrogate | the surrogate; the first octet of that sequence, which in a fragment is the character that writes it, the `%` where it is encoded; none for a token to write |
 | `START` | `pointer`, `fragment` | a pointer that is not empty and whose first character is not `/` | 0 |
 | `ESCAPE` | `pointer`, `fragment` | a `~` not followed by `0` or `1`, the end of the text included | the `~`, which in a fragment is the character that writes it, the `%` of a `%7E` |
 
-Every reason names an index. The sequence that is not well-formed begins at the first octet that
-is not part of a well-formed sequence: an octet that begins none, or the first octet of a sequence
-whose next octet is outside Table 3-7's range for its place, or that the text ends before. It is
-where a strict decoder stops: Python's `UnicodeDecodeError.start`, Java's `CharsetDecoder` with
-its malformed input reported.
+Every reason names an index where a text is read. The sequence that is not well-formed begins at the
+first octet that is not part of a well-formed sequence: an octet that begins none, or the first
+octet of a sequence whose next octet is outside Table 3-7's range for its place, or that the text
+ends before. It is where a strict decoder stops: Python's `UnicodeDecodeError.start`, Java's
+`CharsetDecoder` with its malformed input reported. The rule is whole in these words, and a port
+needs no decoder of its host's to follow it; those two are named only as agreeing with it.
 
 An index counts code points of the text, or octets of `octets`. In a fragment every refusal falls
 at or before its first character beyond ASCII, so its index is the same in every unit. In a
@@ -330,7 +411,19 @@ points, 3 in UTF-16 units and 5 in octets, and the cases hold such texts.
 | Capability | Cases | A port lacks it where |
 |---|---:|---|
 | `octets` | 174 | it reads no octets |
-| `lone_surrogates` | 92 | its string cannot hold a lone surrogate |
+| `lone_surrogates` | 108 | its string cannot hold a lone surrogate |
+| `ENCODING` | 16 | its token cannot hold a lone surrogate, so it has no value to refuse |
+
+## The choices
+
+Each of these is a choice this README makes, met by cases in families of the standard's answers;
+the `choice-` family of each holds the rest.
+
+| Choice | Made by | Cases |
+|---|---|---|
+| A lone surrogate in a pointer's text is refused | this README, The text | `first-fault.text.3`, `first-fault.text.4`, `first-fault.text.8`, `first-fault.text.9`, `first-fault.text.13`, `first-fault.text.14`, `first-fault.text.15`, `first-fault.text.16`, `first-fault.text.17`, `first-fault.text.18`, `first-fault.text.19`, `first-fault.text.20`, `first-fault.text.21`, `first-fault.text.22`, `first-fault.text.23`, `first-fault.text.24`, `first-fault.text.27`, `first-fault.text.28`, `first-fault.text.32`, `first-fault.text.33`, `first-fault.text.37`, `first-fault.text.38`, `first-fault.text.39`, `first-fault.text.40`, `first-fault.text.41`, `first-fault.text.42`, `first-fault.text.43`, `first-fault.text.44`, `first-fault.text.45`, `first-fault.text.46`, `first-fault.text.47`, `first-fault.text.48`, `module-tables.text-surrogate.1`, `module-tables.text-surrogate.2`, `module-tables.text-surrogate.3`, `module-tables.text-surrogate.4`, `module-tables.text-surrogate.5`, `module-tables.text-surrogate.6`, `module-tables.text-surrogate.7`, `module-tables.text-surrogate.8` |
+| A fragment is read without its `#` | this README, The fragment | `fragment-grammar.first.36`, `module-tables.fragment.2`, `module-tables.fragment.3` |
+| An array index beyond 2^53 - 1 has no value | this README, The array index | `module-tables.index.6`, `module-tables.index.24`, `module-tables.index.25`, `module-tables.index.26` |
 
 ## The families
 
@@ -340,20 +433,20 @@ points, 3 in UTF-16 units and 5 in octets, and the cases hold such texts.
 | [`beyond-ascii`](beyond-ascii.json) | 253 | Characters beyond ASCII and beyond the Basic Multilingual Plane in a pointer, raw and percent-encoded in a fragment, and as an array index | sections 3, 4 and 6; RFC 3986 section 3.5 |
 | [`choice-array-index-bound`](choice-array-index-bound.json) | 16 | Array indexes at and beyond 2^53 - 1 | this README, The array index |
 | [`choice-fragment-input`](choice-fragment-input.json) | 16 | Section 6's fragments with their `#`, and whole URIs, refused at the `#` or before | this README, The fragment |
-| [`choice-lone-surrogates`](choice-lone-surrogates.json) | 44 | A lone surrogate in each place of a pointer's text, alone and with other faults | this README, The text |
+| [`choice-lone-surrogates`](choice-lone-surrogates.json) | 60 | A lone surrogate in each place of a pointer's text, alone and with other faults, and in a token to write | this README, The text and The value |
 | [`escapes`](escapes.json) | 156 | Every token of up to three of `~`, `0`, `1`, `/` and `a` | sections 3 and 4 |
 | [`first-fault`](first-fault.json) | 176 | Texts, octets and fragments with two faults, in each order of the layers | this README, The layers |
 | [`fragment-escapes`](fragment-escapes.json) | 156 | Every token of up to three of `~`, `%7E`, `0`, `%31` and `%2F` | section 6; RFC 3986 section 2.1 |
 | [`fragment-grammar`](fragment-grammar.json) | 278 | Every ASCII character in a fragment's token and before its first separator, and `%` without two digits | RFC 3986 sections 2.1, 3.5 |
 | [`fragment-spellings`](fragment-spellings.json) | 192 | Every ASCII character percent-encoded in each case, read as itself and written with the fewest encodings | section 6; RFC 3986 section 2.1 |
 | [`grammar`](grammar.json) | 424 | The empty pointer, empty tokens, each escape, and every ASCII character in a token, first, and after a `~` | section 3 |
-| [`module-tables`](module-tables.json) | 141 | The reads, refusals and writes the Java module's own tests state | as each case's |
+| [`module-tables`](module-tables.json) | 141 | Reads, refusals and writes first stated as one port's test tables; no port is the reference | as each case's |
 | [`octets`](octets.json) | 121 | Octets that are no UTF-8, read as a pointer and as a fragment | section 3; RFC 3629; the Unicode Standard, Table 3-7 |
 | [`percent-utf8`](percent-utf8.json) | 129 | A fragment's percent-encoded octets: each end of each UTF-8 length, and each kind of ill-formed sequence | section 6; RFC 3629 |
 | [`rfc-examples`](rfc-examples.json) | 50 | Section 5's and section 6's tables, read and written, and section 4's `~01` | sections 4, 5 and 6 |
 | [`sampled`](sampled.json) | 300 | Pointers and fragments of random tokens, and each with one character changed, removed or added | as each case's |
 | [`writes`](writes.json) | 322 | Tokens written as a pointer and as a fragment: every ASCII character, escapes, empty tokens, characters beyond ASCII | sections 3 and 6; RFC 3986 section 2.1 |
-| Total | 2,941 | | |
+| Total | 2,957 | | |
 
 Every verdict, every value and every text written in the suite is computed twice: by
 `../tools/write_cases.py`'s own scan, written from this README with its own UTF-8 decoder, and by
@@ -366,8 +459,7 @@ agree. RFC 6901 names no reason and no index; they are this README's.
 ## Disputed cases
 
 `../disputed/` holds the cases on which a port and this suite differ, out of the suite until the
-owner rules. There are none, and the directory is absent: the Java module answers every case as
-stated.
+owner rules. There are none, and the directory is absent: no port disputes a case.
 
 ## The tools
 

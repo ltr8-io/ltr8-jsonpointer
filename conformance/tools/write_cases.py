@@ -309,7 +309,13 @@ class Writer:
             case["input"] = lc.text(text)
         if scanned[0] == "refused":
             case["refused"] = {"reason": scanned[1], "index": scanned[2]}
+            if fmt == "fragment" and octets is None:
+                # A reader may read a fragment's input as its UTF-8 octets; the index agrees in both
+                # units only because no refusal falls after the first character beyond ASCII.
+                beyond = next((i for i, c in enumerate(units) if c > 0x7F), len(units))
+                assert scanned[2] <= beyond, (text, scanned)
         else:
+            assert fmt != "fragment" or all(c <= 0x7F for c in units), text
             case["accepted"] = scanned[1]
             if fmt != "array-index":
                 case["written"] = self.written(fmt, scanned[1])
@@ -323,8 +329,22 @@ class Writer:
         return case
 
     def write(self, cases, family: str, group: str, fmt: str, tokens: list[str]):
-        case = {"id": self.next_id(family, group), "format": fmt, "value": list(tokens),
-                "written": self.written(fmt, tokens)}  # fmt: skip
+        case = {"id": self.next_id(family, group), "format": fmt,
+                "value": [lc.text(token) for token in tokens]}  # fmt: skip
+        lone = any(lc.is_surrogate(ord(c)) for token in tokens for c in token)
+        try:
+            "".join(tokens).encode("utf-8")
+            encodes = True
+        except UnicodeEncodeError:
+            encodes = False
+        if lone == encodes:
+            raise SystemExit(f"{fmt} {tokens!r}: the scan and Python's codec disagree on its text")
+        if lone:
+            # No token of a pointer holds a lone surrogate, so no pointer is made and nothing written.
+            case["refused"] = {"reason": "ENCODING"}
+            self.add(cases, family, case)
+            return
+        case["written"] = self.written(fmt, tokens)
         parsed = (scan_pointer if fmt == "pointer" else scan_fragment)(
             lc.code_points(case["written"])
         )
@@ -350,8 +370,8 @@ class Writer:
             cases.append(case)
 
 
-# Ids of cases a port and the suite disagree on, each with what each side answers. Empty: the Java
-# module answers every case as the suite states it.
+# Ids of cases a port and the suite disagree on, each with what each side answers. Empty: no port
+# disputes a case.
 DISPUTES: dict[str, str] = {}
 
 
@@ -520,8 +540,8 @@ def choice_lone_surrogates(w: Writer) -> None:
     cases = w.family(
         "choice-lone-surrogates",
         "A lone surrogate in a pointer's text, refused at itself"
-        " whatever else is wrong, though section 3's unescaped range takes in its code"
-        " point.",
+        " whatever else is wrong, and in a token to write, refused, though section 3's"
+        " unescaped range takes in its code point.",
     )
     for s in (0xD800, 0xDBFF, 0xDC00, 0xDFFF):
         for cps in [[s], [SLASH, s], [SLASH, ord("a"), s, ord("b")], [SLASH, ord("a"), s],
@@ -531,6 +551,10 @@ def choice_lone_surrogates(w: Writer) -> None:
     for cps in [[SLASH, 0xDC00, 0xD800], [SLASH, 0xD800, 0xD800], [SLASH, 0xDC00, 0xDC00],
                 [SLASH, 0xDBFF, ord("/"), 0xDC00]]:  # fmt: skip
         w.read(cases, "choice-lone-surrogates", "two", "pointer", cps)
+    for fmt in ("pointer", "fragment"):
+        for tokens in [["a", "\ud800"], ["\udc00"], ["\ud800a"], ["a\udbff", "b"],
+                       ["\U0001f600\udc00"], ["\udc00\ud800"], ["", "\udfff"], ["~\ud800/"]]:  # fmt: skip
+            w.write(cases, "choice-lone-surrogates", f"{fmt}-value", fmt, tokens)
 
 
 # Octets that are no UTF-8: a continuation alone, leads that begin no sequence, overlong forms,
@@ -678,8 +702,8 @@ def writes(w: Writer) -> None:
 def module_tables(w: Writer) -> None:
     cases = w.family(
         "module-tables",
-        "The reads and refusals the Java module's TextParseTest,"
-        " FragmentParseTest, ArrayIndexTest and ValueTest state, each answered here.",
+        "Reads, refusals and writes first stated as one port's test tables, each"
+        " answered here as every other case is: no port is the reference.",
     )
     for text in ["", "/", "//", "/a//b/", "/~01", "/~10", "/~0~1~0",
                  "/\u0000\u001f\u007f\u00e9\u20ac\U0001f600 #%?\\\"0-", "a", "a/b", "#/a", " /a", "~0",

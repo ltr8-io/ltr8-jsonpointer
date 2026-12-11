@@ -23,13 +23,13 @@ import write_cases  # noqa: E402
 
 
 def tokens(v):
-    """An array of tokens, each a string of code points: no token of a pointer is a lone
-    surrogate."""
+    """An array of tokens, each a text value: a token holding a lone surrogate is written as its
+    code points, which only a value to write refused for it holds."""
     if not isinstance(v, list):
         return "no array of tokens"
     for token in v:
-        if not isinstance(token, str):
-            return "a token that is no string"
+        if not isinstance(token, str) and not lc.is_code_points(token):
+            return "a token that is no text"
         fault = lc.text_fault(token)
         if fault:
             return f"a token that is {fault}"
