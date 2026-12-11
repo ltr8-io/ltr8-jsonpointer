@@ -23,7 +23,8 @@ import write_cases  # noqa: E402
 
 
 def tokens(v):
-    """An array of tokens, each a string of code points: no token of a pointer is a lone surrogate."""
+    """An array of tokens, each a string of code points: no token of a pointer is a lone
+    surrogate."""
     if not isinstance(v, list):
         return "no array of tokens"
     for token in v:
