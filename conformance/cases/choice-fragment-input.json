@@ -1,0 +1,18 @@
+{"family": "choice-fragment-input", "about": "The fragment read without the # that separates it from the rest of a URI, so that a text beginning with # is refused at it.", "cases": [
+{"id": "choice-fragment-input.section-6.1", "format": "fragment", "input": "#", "refused": {"reason": "CHARACTER", "index": 0}},
+{"id": "choice-fragment-input.section-6.2", "format": "fragment", "input": "#/foo", "refused": {"reason": "CHARACTER", "index": 0}},
+{"id": "choice-fragment-input.section-6.3", "format": "fragment", "input": "#/foo/0", "refused": {"reason": "CHARACTER", "index": 0}},
+{"id": "choice-fragment-input.section-6.4", "format": "fragment", "input": "#/", "refused": {"reason": "CHARACTER", "index": 0}},
+{"id": "choice-fragment-input.section-6.5", "format": "fragment", "input": "#/a~1b", "refused": {"reason": "CHARACTER", "index": 0}},
+{"id": "choice-fragment-input.section-6.6", "format": "fragment", "input": "#/c%25d", "refused": {"reason": "CHARACTER", "index": 0}},
+{"id": "choice-fragment-input.section-6.7", "format": "fragment", "input": "#/e%5Ef", "refused": {"reason": "CHARACTER", "index": 0}},
+{"id": "choice-fragment-input.section-6.8", "format": "fragment", "input": "#/g%7Ch", "refused": {"reason": "CHARACTER", "index": 0}},
+{"id": "choice-fragment-input.section-6.9", "format": "fragment", "input": "#/i%5Cj", "refused": {"reason": "CHARACTER", "index": 0}},
+{"id": "choice-fragment-input.section-6.10", "format": "fragment", "input": "#/k%22l", "refused": {"reason": "CHARACTER", "index": 0}},
+{"id": "choice-fragment-input.section-6.11", "format": "fragment", "input": "#/%20", "refused": {"reason": "CHARACTER", "index": 0}},
+{"id": "choice-fragment-input.section-6.12", "format": "fragment", "input": "#/m~0n", "refused": {"reason": "CHARACTER", "index": 0}},
+{"id": "choice-fragment-input.uri.1", "format": "fragment", "input": "##", "refused": {"reason": "CHARACTER", "index": 0}},
+{"id": "choice-fragment-input.uri.2", "format": "fragment", "input": "#%2F", "refused": {"reason": "CHARACTER", "index": 0}},
+{"id": "choice-fragment-input.uri.3", "format": "fragment", "input": "http://example.com/doc#/foo", "refused": {"reason": "CHARACTER", "index": 22}},
+{"id": "choice-fragment-input.uri.4", "format": "fragment", "input": "doc#/foo", "refused": {"reason": "CHARACTER", "index": 3}}
+]}

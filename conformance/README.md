@@ -3,8 +3,13 @@
 The same questions asked of every port, and the answers held to each other and to RFC 6901. It is
 what "the ports agree" means.
 
-The suite is not written. This page says what it is held to when it is, so that the first port
-and the suite are designed together.
+Half of it is written: the stated cases. [`cases/`](cases/) holds texts, octets, tokens and
+their answers in JSON, with the contract a port's reader is written to in
+[`cases/README.md`](cases/README.md); [`tools/`](tools/) writes and checks them; and `disputed/`
+holds the cases on which a port and the suite differ, until the owner rules, and is absent while
+there are none. The comparison of ports, with its entry point, its adapters and its run in CI, is
+not written. This page says what the whole is held to, so that the first port and the suite are
+designed together.
 
 ## What it is held to
 
@@ -19,9 +24,10 @@ and the suite are designed together.
   port's adapter is written from that contract alone.
 - **Cases with stated answers**, taken from RFC 6901 where the RFC gives them, its examples among
   them. A comparison of ports alone cannot find a mistake every port shares.
-- **Every answer can be stated.** Each case is the text of a pointer, with a document where the
-  question has one, a question, and the answer, or the reason and the index of the refusal. A
-  refusal's message is each port's own and is not compared.
+- **Every answer can be stated.** The library holds no document and evaluates nothing, so no
+  case holds one: each is the text of a pointer, its octets, a token or the tokens to write, a
+  question, and the answer, or the reason and the index of the refusal. A refusal's message is
+  each port's own and is not compared.
 - **A deliberate difference is a rule that names its entry** of `docs/differences.md`, allows that
   difference and nothing wider, and is added with the entry in one change.
 - **It runs in CI here**, against each port's `main`, on the oldest runtime each port admits and

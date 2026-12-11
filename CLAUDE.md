@@ -16,8 +16,8 @@ here.
 
 The project is being set up. The library is being prepared within the TSON implementations for
 Java and TypeScript, which write and confirm it first, and it moves to the ports here once they
-have confirmed it. Until then no port holds an implementation, the conformance suite is not
-written, and nothing is released.
+have confirmed it. Until then no port holds an implementation, the conformance suite holds its
+stated cases and not the comparison of ports, and nothing is released.
 
 What the library answers is not settled here. It is settled when the library moves, and each
 question joins `docs/surface.md` then. A question of it before that is a proposal, and an issue
@@ -172,7 +172,8 @@ gh pr list -R ltr8-io/ltr8-jsonpointer-java   # a port's open pull requests
 git branch -r --merged origin/main      # in a repository: branches a closed issue leaves to delete
 ```
 
-The suite's commands join these when it is written.
+The stated cases' commands are in `conformance/cases/README.md`, The tools; the comparison's join
+these when it is written.
 
 ## Working here
 
