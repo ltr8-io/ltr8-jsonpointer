@@ -178,6 +178,9 @@ port's name for each:
 - why and where a text is refused, answered without raising;
 - a write.
 
+In a language that raises nothing, as Go and Rust, the read that raises a refusal is the one that
+returns it as an error. What this contract says of a refusal raised holds of one returned.
+
 A reader asks a case through every one of these its port has. A port that lacks a read of a range
 or a refusal answered without raising skips no case for it, and declares nothing; a port that
 cannot answer a case at all declares a capability (below). The reader holds each answer to the
@@ -303,6 +306,12 @@ lone surrogate, so no `accepted` holds one. A `value` whose token holds one, tha
 as its code points (`["a", [55296]]` is two tokens), is refused for `ENCODING` with no index and
 no `written`: a port refuses to make such a pointer, and so has none to write.
 
+A port whose token is octets, as Go's `string` is, holds no lone surrogate and can be given a token
+that is no UTF-8. It refuses to make that pointer, for `ENCODING` and with no index, and never
+writes another character in the octets' place. No case states one, since a case's token is a text,
+and the port tests it for itself. In a language whose token is UTF-8 always, as Rust's `str` is, the
+making of a pointer refuses nothing.
+
 ### The text
 
 The text of `pointer` is section 3's: a sequence of code points, empty or each token after a `/`.
@@ -371,6 +380,13 @@ option and no index. The refusal is a constraint on the text, so no value is jud
 The empty text is a pointer, so a `max_length` of 0 admits it and nothing more. A parser is not
 made, and the case is `{"options": true}`, where either option is negative, where `max_length` is
 above its upper bound, or where `min_length` is above `max_length`, set or by default.
+
+A 0 is a number that a caller sets, and no option left out. A language whose options are fields with
+a zero value tells the two apart, as with a pointer in Go. A port whose type for an option cannot
+hold a number that a case states cannot be given it, and that is its refusal. Four cases state one
+below 0, `choice-length-limit.pointer.refused.1` and `.2` and
+`choice-length-limit.fragment.refused.1` and `.2`, which an unsigned integer cannot hold. Its reader
+passes those, as cases run and not skipped, and asserts their number.
 
 The defaults and the upper bounds are the library's own: RFC 6901 bounds no pointer, and RFC 3986 no
 fragment.
@@ -451,7 +467,7 @@ points, 3 in UTF-16 units and 5 in octets, and the cases hold such texts.
 | Capability | Cases | A port lacks it where |
 |---|---:|---|
 | `octets` | 188 | it reads no octets |
-| `lone_surrogates` | 122 | its string cannot hold a lone surrogate |
+| `lone_surrogates` | 122 | its string cannot hold a lone surrogate, or is octets |
 | `ENCODING` | 16 | its token cannot hold a lone surrogate, so it has no value to refuse |
 
 ## The choices
