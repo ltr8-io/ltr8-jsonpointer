@@ -481,13 +481,14 @@ the `choice-` family of each holds the rest.
 | [`fragment-grammar`](fragment-grammar.json) | 282 | Every ASCII character in a fragment's token and before its first separator, and `%` without two digits | RFC 3986 sections 2.1, 3.5 |
 | [`fragment-spellings`](fragment-spellings.json) | 192 | Every ASCII character percent-encoded in each case, read as itself and written with the fewest encodings | section 6; RFC 3986 section 2.1 |
 | [`grammar`](grammar.json) | 424 | The empty pointer, empty tokens, each escape, and every ASCII character in a token, first, and after a `~` | section 3 |
+| [`host-patterns`](host-patterns.json) | 48 | Texts that a host's pattern or its reader of an integer takes and the grammars do not: a line's end after a token, digits of other scripts after ASCII's, and a line's end within a pointer, which is a character as any other | sections 3, 4 and 6; RFC 3986 sections 2.1, 3.5 |
 | [`module-tables`](module-tables.json) | 141 | Reads, refusals and writes first stated as one port's test tables; no port is the reference | as each case's |
 | [`octets`](octets.json) | 131 | Octets that are no UTF-8, read as a pointer and as a fragment | section 3; RFC 3629; the Unicode Standard, Table 3-7 |
 | [`percent-utf8`](percent-utf8.json) | 139 | A fragment's percent-encoded octets: each end of each UTF-8 length, and each kind of ill-formed sequence | section 6; RFC 3629 |
 | [`rfc-examples`](rfc-examples.json) | 50 | Section 5's and section 6's tables, read and written, and section 4's `~01` | sections 4, 5 and 6 |
 | [`sampled`](sampled.json) | 300 | Pointers and fragments of random tokens, and each with one character changed, removed or added | as each case's |
 | [`writes`](writes.json) | 322 | Tokens written as a pointer and as a fragment: every ASCII character, escapes, empty tokens, characters beyond ASCII | sections 3 and 6; RFC 3986 section 2.1 |
-| Total | 3,120 | | |
+| Total | 3,168 | | |
 
 Every verdict, every value and every text written in the suite is computed twice: by
 `../tools/write_cases.py`'s own scan, written from this README with its own UTF-8 decoder, and by
