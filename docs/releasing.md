@@ -47,7 +47,7 @@ Each port by its own Releasing section, on the owner's word for that version of 
 | Java       | Maven Central | `ltr8-jsonpointer-java/CLAUDE.md`, Releasing       |
 | TypeScript | npm           | `ltr8-jsonpointer-typescript/CLAUDE.md`, Releasing |
 | Python     | PyPI          | to be written                                      |
-| Go         | none: its tag | to be written                                      |
+| Go         | none: its tag | `ltr8-jsonpointer-go/CLAUDE.md`, Releasing         |
 | Rust       | crates.io     | not written yet                                    |
 
 ## After
