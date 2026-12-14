@@ -19,6 +19,7 @@ body:
       options:
         - Java (io.ltr8:ltr8-jsonpointer)
         - TypeScript (@ltr8/jsonpointer)
+        - Rust (ltr8-jsonpointer on crates.io)
     validations:
       required: true
   - type: textarea
