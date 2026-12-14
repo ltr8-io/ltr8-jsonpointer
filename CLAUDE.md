@@ -14,23 +14,28 @@ this repository for changes and updates the website from them, so what is on `ma
 website's source. The manager does not edit the website: what the website should say is written
 here.
 
-The project is being set up. The library is written first in Java and in TypeScript, in the
-implementations it is extracted from, and moves to the ports' repositories here once both have
-confirmed it. Until it moves, the conformance suite holds its stated cases and not the comparison
-of ports, and nothing is released.
+The project is being set up. The Java's and the TypeScript's first implementations are merged in
+their repositories, and nothing is released. The conformance suite's stated cases are written, in
+`conformance/cases/`, and each port's own test asks them. The comparison of ports is not written.
+The Python, the Go and the Rust are to be written: each repository holds a licence and a stub of its
+README. `docs/surface.md` gives each question and its name in each port, and what is proposed for
+those three.
 
 What the library answers is what the stated cases state, and `docs/surface.md` names each question
-in each port. A change to either before the library moves is a proposal, and an issue here.
+in each port. A change to either is a proposal, and an issue here.
 
 ## The ports
 
 Each is its own repository, a sibling directory of this one, with its own `CLAUDE.md`, build,
 history and release steps. Its issues are here.
 
-| Port       | Directory                        | Repository                            | Package                                   |
-| ---------- | -------------------------------- | ------------------------------------- | ----------------------------------------- |
-| Java       | `../ltr8-jsonpointer-java`       | `ltr8-io/ltr8-jsonpointer-java`       | `io.ltr8:ltr8-jsonpointer`, Maven Central |
-| TypeScript | `../ltr8-jsonpointer-typescript` | `ltr8-io/ltr8-jsonpointer-typescript` | `@ltr8/jsonpointer`, npm                  |
+| Port       | Directory                        | Repository                            | Package                                               |
+| ---------- | -------------------------------- | ------------------------------------- | ----------------------------------------------------- |
+| Java       | `../ltr8-jsonpointer-java`       | `ltr8-io/ltr8-jsonpointer-java`       | `io.ltr8:ltr8-jsonpointer`, Maven Central             |
+| TypeScript | `../ltr8-jsonpointer-typescript` | `ltr8-io/ltr8-jsonpointer-typescript` | `@ltr8/jsonpointer`, npm                              |
+| Python     | `../ltr8-jsonpointer-python`     | `ltr8-io/ltr8-jsonpointer-python`     | `ltr8-jsonpointer`, PyPI                              |
+| Go         | `../ltr8-jsonpointer-go`         | `ltr8-io/ltr8-jsonpointer-go`         | `github.com/ltr8-io/ltr8-jsonpointer-go`, a Go module |
+| Rust       | `../ltr8-jsonpointer-rust`       | `ltr8-io/ltr8-jsonpointer-rust`       | `ltr8-jsonpointer`, crates.io                         |
 
 A new port's directory is `../ltr8-jsonpointer-<language>` and its repository
 `ltr8-io/ltr8-jsonpointer-<language>`.
@@ -98,6 +103,9 @@ A new port's directory is `../ltr8-jsonpointer-<language>` and its repository
   | ------------------ | ------------------------------------------------------ |
   | `port: java`       | Affects the Java port                                  |
   | `port: typescript` | Affects the TypeScript port                            |
+  | `port: python`     | Affects the Python port                                |
+  | `port: go`         | Affects the Go port                                    |
+  | `port: rust`       | Affects the Rust port                                  |
   | `all ports`        | Affects every port                                     |
   | `conformance`      | The conformance suite or a disagreement between ports  |
   | `hub`              | The hub itself: its documents, its process             |

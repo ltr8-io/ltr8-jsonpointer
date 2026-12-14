@@ -17,17 +17,20 @@ and 8,192 for a fragment. The limits are the library's and no standard's. A call
 8,192 and 65,536 at most: [`docs/surface.md`](docs/surface.md) names the option. A longer text takes
 a parser of one's own. Making and writing a pointer are not limited.
 
-The project is being set up, and nothing is released. The library is written first in Java and
-in TypeScript, in the implementations it is extracted from, and moves to the ports' repositories
-here once both have confirmed it. The conformance suite holds its stated cases, and
-[`docs/surface.md`](docs/surface.md) gives each question and its name in each language.
+The project is being set up. The Java and the TypeScript each hold a first implementation, and
+nothing is released. The Python, the Go and the Rust are to be written.
+[`docs/surface.md`](docs/surface.md) gives each question and its name in each language, proposed for
+those three.
 
 ## The ports
 
-| Port       | Repository                                                                            | Package                    | Released | Minimum runtime               |
-| ---------- | ------------------------------------------------------------------------------------- | -------------------------- | -------- | ----------------------------- |
-| Java       | [ltr8-jsonpointer-java](https://github.com/ltr8-io/ltr8-jsonpointer-java)             | `io.ltr8:ltr8-jsonpointer` | nothing  | Java 21                       |
-| TypeScript | [ltr8-jsonpointer-typescript](https://github.com/ltr8-io/ltr8-jsonpointer-typescript) | `@ltr8/jsonpointer`        | nothing  | Node 24, or a current browser |
+| Port       | Repository                                                                            | Package                                  | Released      | Minimum runtime               |
+| ---------- | ------------------------------------------------------------------------------------- | ---------------------------------------- | ------------- | ----------------------------- |
+| Java       | [ltr8-jsonpointer-java](https://github.com/ltr8-io/ltr8-jsonpointer-java)             | `io.ltr8:ltr8-jsonpointer`               | nothing       | Java 21                       |
+| TypeScript | [ltr8-jsonpointer-typescript](https://github.com/ltr8-io/ltr8-jsonpointer-typescript) | `@ltr8/jsonpointer`                      | nothing       | Node 24, or a current browser |
+| Python     | [ltr8-jsonpointer-python](https://github.com/ltr8-io/ltr8-jsonpointer-python)         | `ltr8-jsonpointer`                       | to be written | Python 3.11                   |
+| Go         | [ltr8-jsonpointer-go](https://github.com/ltr8-io/ltr8-jsonpointer-go)                 | `github.com/ltr8-io/ltr8-jsonpointer-go` | to be written | Go 1.26                       |
+| Rust       | [ltr8-jsonpointer-rust](https://github.com/ltr8-io/ltr8-jsonpointer-rust)             | `ltr8-jsonpointer`                       | to be written | Rust 1.85                     |
 
 This table is the record of what is released, and is changed with each release. Each port's
 README says how to install and use it.
