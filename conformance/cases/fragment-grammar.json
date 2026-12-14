@@ -276,5 +276,9 @@
 {"id": "fragment-grammar.percent.19", "format": "fragment", "input": "%2", "refused": {"reason": "PERCENT", "index": 0}},
 {"id": "fragment-grammar.percent.20", "format": "fragment", "input": "/%4\u00e9", "refused": {"reason": "PERCENT", "index": 1}},
 {"id": "fragment-grammar.percent.21", "format": "fragment", "input": "/%\u0661\u0661", "refused": {"reason": "PERCENT", "index": 1}},
-{"id": "fragment-grammar.percent.22", "format": "fragment", "input": "/%\uff11\uff11", "refused": {"reason": "PERCENT", "index": 1}}
+{"id": "fragment-grammar.percent.22", "format": "fragment", "input": "/%\uff11\uff11", "refused": {"reason": "PERCENT", "index": 1}},
+{"id": "fragment-grammar.percent.23", "format": "fragment", "input": "/%@0", "refused": {"reason": "PERCENT", "index": 1}},
+{"id": "fragment-grammar.percent.24", "format": "fragment", "input": "/%`0", "refused": {"reason": "PERCENT", "index": 1}},
+{"id": "fragment-grammar.percent.25", "format": "fragment", "input": "/%:0", "refused": {"reason": "PERCENT", "index": 1}},
+{"id": "fragment-grammar.percent.26", "format": "fragment", "input": "/%/0", "refused": {"reason": "PERCENT", "index": 1}}
 ]}

@@ -53,11 +53,24 @@ def index(v):
     return None
 
 
+LENGTHS = dict.fromkeys(write_cases.LENGTHS, lc.an_int(-lc.LARGEST))
+LIMITED = {
+    "options": LENGTHS,
+    "constraints": frozenset(LENGTHS),
+    "defaults": frozenset({"max_length"}),
+    "options_refused": True,
+}
 POINTER = {"START": True, "ESCAPE": True, "ENCODING": True}
 SPEC = lc.Spec(
     {
         "pointer": lc.Format(
-            "pointer", writes=True, octets=True, written=True, reasons=POINTER, value=tokens
+            "pointer",
+            writes=True,
+            octets=True,
+            written=True,
+            reasons=POINTER,
+            value=tokens,
+            **LIMITED,
         ),
         "fragment": lc.Format(
             "fragment",
@@ -66,6 +79,7 @@ SPEC = lc.Spec(
             written=True,
             reasons={"CHARACTER": True, "PERCENT": True, **POINTER},
             value=tokens,
+            **LIMITED,
         ),
         "array-index": lc.Format("array-index", value=index),
     }

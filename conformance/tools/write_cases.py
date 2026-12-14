@@ -28,6 +28,11 @@ sys.path.insert(0, str(HERE))
 import ltr8cases as lc  # noqa: E402
 
 LARGEST = 2**53 - 1
+LENGTHS = ("min_length", "max_length")
+LIMITS = {
+    "pointer": (1024, 8192),
+    "fragment": (8192, 65536),
+}  # max_length: its default, its greatest
 SLASH, TILDE, ZERO, ONE, PERCENT, DASH = map(ord, "/~01%-")
 HEX = "0123456789abcdefABCDEF"
 # RFC 3986 section 3.5's fragment, but for pct-encoded: unreserved, sub-delims, ":", "@", "/", "?".
@@ -153,6 +158,19 @@ def scan_fragment(units: list[int]):
     return pointer_layer(decoded)
 
 
+def scan_length(fmt: str, options: dict, octets: int) -> str | None:
+    """The option a text of as many octets of UTF-8 breaks."""
+    if octets < options.get("min_length", 0):
+        return "min_length"
+    return "max_length" if octets > options.get("max_length", LIMITS[fmt][0]) else None
+
+
+def builds(fmt: str, options: dict) -> bool:
+    """Whether a parser is made with the options: whether they admit a text."""
+    default, greatest = LIMITS[fmt]
+    return 0 <= options.get("min_length", 0) <= options.get("max_length", default) <= greatest
+
+
 def scan_text_written(tokens: list[str]) -> str:
     out = []
     for token in tokens:
@@ -273,8 +291,22 @@ class Writer:
         self.counters[key] = self.counters.get(key, 0) + 1
         return f"{key}.{self.counters[key]}"
 
+    def refused(self, cases, family: str, group: str, fmt: str, options: dict) -> None:
+        """A case of options no parser is made with."""
+        if builds(fmt, options):
+            raise SystemExit(f"{fmt} {options}: options that make a parser")
+        case = {"id": self.next_id(family, group), "format": fmt, "options": options}
+        cases.append({**case, "refused": {"options": True}})
+
     def read(
-        self, cases, family: str, group: str, fmt: str, text=None, octets: bytes | None = None
+        self,
+        cases,
+        family: str,
+        group: str,
+        fmt: str,
+        text=None,
+        octets: bytes | None = None,
+        options: dict | None = None,
     ):
         """A case reading ``text``, a string or a list of code points, or ``octets``."""
         if octets is not None:
@@ -303,11 +335,26 @@ class Writer:
                 f"{fmt} {text!r} {octets!r}: the scan answers {scanned}, the ABNF {derived}"
             )
         case = {"id": self.next_id(family, group), "format": fmt}
+        if options:
+            if not builds(fmt, options):
+                raise SystemExit(f"{fmt} {options}: a text read under options that make no parser")
+            case["options"] = options
+        broken = None
+        if fmt in LIMITS:
+            counted = len(units) if octets is not None else sum(len(encode_utf8(c)) for c in units)
+            encoded = octets if octets is not None else as_text.encode("utf-8", "surrogatepass")
+            if counted != len(encoded):
+                raise SystemExit(f"{fmt}: {counted} octets counted, and {len(encoded)} encoded")
+            broken = scan_length(fmt, options or {}, counted)
         if octets is not None:
             case["octets"] = octets.hex()
         else:
             case["input"] = lc.text(text)
-        if scanned[0] == "refused":
+        if broken:
+            if family != "choice-length-limit":
+                raise SystemExit(f"{case['id']}: a text past the limit, in a family not of it")
+            case["refused"] = {"constraint": broken}
+        elif scanned[0] == "refused":
             case["refused"] = {"reason": scanned[1], "index": scanned[2]}
             if fmt == "fragment" and octets is None:
                 # A reader may read a fragment's input as its UTF-8 octets; the index agrees in both
@@ -394,6 +441,7 @@ def families() -> tuple[list[lc.Family], list[lc.Family]]:
     writes(w)
     module_tables(w)
     sampled(w)
+    choice_length_limit(w)
     disputed = [lc.Family(name, f"The cases of {name} on which a port and the suite disagree.", cases)
                 for name, cases in w.disputed.items()]  # fmt: skip
     return w.families, disputed
@@ -562,7 +610,8 @@ def choice_lone_surrogates(w: Writer) -> None:
 ILL_FORMED = [b"\x80", b"\xbf", b"\xc0\x80", b"\xc1\xbf", b"\xc2", b"\xc2\x41", b"\xe0\x80\x80",
               b"\xe0\x9f\xbf", b"\xed\xa0\x80", b"\xed\xbf\xbf", b"\xe2\x82", b"\xe2\x82\x2f",
               b"\xf0\x80\x80\x80", b"\xf0\x8f\xbf\xbf", b"\xf4\x90\x80\x80", b"\xf5\x80\x80\x80",
-              b"\xf0\x9f\x98", b"\xf0\x9f\x98\x41", b"\xf8\x88\x80\x80\x80", b"\xfe", b"\xff"]  # fmt: skip
+              b"\xf0\x9f\x98", b"\xf0\x9f\x98\x41", b"\xf8\x88\x80\x80\x80", b"\xfe", b"\xff",
+              b"\xc3\xc3", b"\xe2\x82\xc3"]  # fmt: skip
 
 
 def octets(w: Writer) -> None:
@@ -592,7 +641,7 @@ def fragment_grammar(w: Writer) -> None:
         w.read(cases, "fragment-grammar", "first", "fragment", f"{ch}/a")
     for text in ["%", "/%", "/%4", "/%41%", "/%41%4", "/%G0", "/%0G", "/%g0", "/%%", "/%%41",
                  "/% 1", "/%4/", "/%-1", "/%+1", "/%0x", "/%x0", "/a%", "%/", "%2", "/%4\u00e9",
-                 "/%\u0661\u0661", "/%\uff11\uff11"]:  # fmt: skip
+                 "/%\u0661\u0661", "/%\uff11\uff11", "/%@0", "/%`0", "/%:0", "/%/0"]:  # fmt: skip
         w.read(cases, "fragment-grammar", "percent", "fragment", text)
 
 
@@ -769,6 +818,92 @@ def sampled(w: Writer) -> None:
             else:
                 changed = text[:at] + add + text[at:]
             w.read(cases, "sampled", f"{fmt}-changed", fmt, changed)
+
+
+# Characters of two, three and four octets of UTF-8.
+WIDE = ("\u00e9", "\u20ac", "\U0001f600")
+
+
+def plain(n: int) -> str:
+    """A pointer of ``n`` ASCII characters, a fragment too."""
+    return ("/member/0" * (n // 9 + 1))[:n]
+
+
+def wide(n: int, character: str) -> str:
+    """A pointer of ``n`` octets, all of ``character`` but a ``/`` and what makes up the number."""
+    size = len(character.encode("utf-8"))
+    return "/" + "a" * ((n - 1) % size) + character * ((n - 1) // size)
+
+
+def wide_end(n: int, character: str) -> str:
+    """A pointer of ``n`` octets, the last eight characters ``character``."""
+    return plain(n - 8 * len(character.encode("utf-8"))) + character * 8
+
+
+def choice_length_limit(w: Writer) -> None:
+    family = "choice-length-limit"
+    cases = w.family(
+        family,
+        "Texts at the length limit and past it, by default, set lower, set higher and to its upper"
+        " bound, and below and at a least length, well formed and not, in ASCII and beyond it, a"
+        " length being the octets of UTF-8; and options that admit nothing.",
+    )
+
+    def add(group: str, fmt: str, text, options: dict | None = None) -> None:
+        w.read(cases, family, f"{fmt}.{group}", fmt, text, options=options)
+
+    for fmt, (n, greatest) in LIMITS.items():
+        for count in (n, n + 1):
+            for text in [plain(count), *(wide(count, c) for c in WIDE)]:
+                add("default", fmt, text)
+        for count in (greatest, greatest + 1):
+            for text in [plain(count), *(wide_end(count, c) for c in WIDE)]:
+                add("upper-bound", fmt, text, {"max_length": greatest})
+        add(
+            "upper-bound",
+            fmt,
+            plain(greatest - 1),
+            {"min_length": greatest, "max_length": greatest},
+        )
+        for count in (11, 12, 13):
+            for text in [plain(count), *(wide(count, c) for c in WIDE)]:
+                add("set", fmt, text, {"min_length": 12, "max_length": 12})
+        for options, text in [({"min_length": 12}, plain(11)), ({"min_length": 12}, plain(12)),
+                              ({"min_length": 12}, plain(n + 1)), ({"max_length": 12}, plain(12)),
+                              ({"max_length": 12}, plain(13)), ({"max_length": n + 1}, plain(n + 1)),
+                              ({"min_length": n}, plain(n))]:  # fmt: skip
+            add("set", fmt, text, options)
+        # The empty text is a pointer, so a greatest length of 0 admits one.
+        for options, text in [({"max_length": 0}, ""), ({"max_length": 0}, "/"), ({"min_length": 0}, ""),
+                              ({"min_length": 1}, ""), ({"min_length": 0, "max_length": 0}, "")]:  # fmt: skip
+            add("empty", fmt, text, options)
+        # What is counted is the text, and not the characters its escapes stand for.
+        for text in ["/~0~1~0~1~0a", "/~0~1~0~1~0ab"]:
+            add("as-written", fmt, text, {"min_length": 12, "max_length": 12})
+        # A text malformed as well, at the limit and past it.
+        for count in (n, n + 1):
+            for text in ["a" * count, plain(count - 1) + "~", plain(count - 1) + "\0"]:
+                add("malformed", fmt, text)
+            # A lone surrogate counts three.
+            for lone in (0xD800, 0xDC00):
+                add("lone-surrogate", fmt, [*map(ord, plain(count - 3)), lone])
+        for lones, options in [(4, None), (3, {"min_length": 10}), (3, {"min_length": 11})]:
+            add("lone-surrogate", fmt, [SLASH, *[0xDC00] * lones], options or {"max_length": 12})
+        for count in (n, n + 1):
+            bad = plain(count - 1).encode() + b"\xff"
+            w.read(cases, family, f"{fmt}.octets", fmt, octets=bad)
+        for options in [{"min_length": -1}, {"max_length": -1}, {"max_length": greatest + 1},
+                        {"min_length": 3, "max_length": 2}, {"min_length": 1, "max_length": 0},
+                        {"min_length": n + 1}, {"min_length": greatest + 1, "max_length": greatest + 1}]:  # fmt: skip
+            w.refused(cases, family, f"{fmt}.refused", fmt, options)
+        # A writer is not limited: the text is past what a read admits by default.
+        w.write(cases, family, f"{fmt}.written", fmt, ["a" * n])
+
+    encoded = "/" + "%41" * 2730 + "a"
+    for text in [encoded, encoded + "a", "/" + "%C3%A9" * 1366]:
+        add("as-written", "fragment", text)
+    for text in ["/%41%41%C3%A9", "/%41%41%C3%A9a", "/%41%41%80", "/%41 "]:
+        add("as-written", "fragment", text, {"min_length": 13})
 
 
 if __name__ == "__main__":

@@ -127,5 +127,15 @@
 {"id": "percent-utf8.ill-formed.102", "format": "fragment", "input": "/a%FFb", "refused": {"reason": "ENCODING", "index": 2}},
 {"id": "percent-utf8.ill-formed.103", "format": "fragment", "input": "%FF/", "refused": {"reason": "ENCODING", "index": 0}},
 {"id": "percent-utf8.ill-formed.104", "format": "fragment", "input": "/~2%FF", "refused": {"reason": "ENCODING", "index": 3}},
-{"id": "percent-utf8.ill-formed.105", "format": "fragment", "input": "/%FF~", "refused": {"reason": "ENCODING", "index": 1}}
+{"id": "percent-utf8.ill-formed.105", "format": "fragment", "input": "/%FF~", "refused": {"reason": "ENCODING", "index": 1}},
+{"id": "percent-utf8.ill-formed.106", "format": "fragment", "input": "/%C3%C3", "refused": {"reason": "ENCODING", "index": 1}},
+{"id": "percent-utf8.ill-formed.107", "format": "fragment", "input": "/a%C3%C3b", "refused": {"reason": "ENCODING", "index": 2}},
+{"id": "percent-utf8.ill-formed.108", "format": "fragment", "input": "%C3%C3/", "refused": {"reason": "ENCODING", "index": 0}},
+{"id": "percent-utf8.ill-formed.109", "format": "fragment", "input": "/~2%C3%C3", "refused": {"reason": "ENCODING", "index": 3}},
+{"id": "percent-utf8.ill-formed.110", "format": "fragment", "input": "/%C3%C3~", "refused": {"reason": "ENCODING", "index": 1}},
+{"id": "percent-utf8.ill-formed.111", "format": "fragment", "input": "/%E2%82%C3", "refused": {"reason": "ENCODING", "index": 1}},
+{"id": "percent-utf8.ill-formed.112", "format": "fragment", "input": "/a%E2%82%C3b", "refused": {"reason": "ENCODING", "index": 2}},
+{"id": "percent-utf8.ill-formed.113", "format": "fragment", "input": "%E2%82%C3/", "refused": {"reason": "ENCODING", "index": 0}},
+{"id": "percent-utf8.ill-formed.114", "format": "fragment", "input": "/~2%E2%82%C3", "refused": {"reason": "ENCODING", "index": 3}},
+{"id": "percent-utf8.ill-formed.115", "format": "fragment", "input": "/%E2%82%C3~", "refused": {"reason": "ENCODING", "index": 1}}
 ]}
