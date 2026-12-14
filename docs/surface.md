@@ -5,22 +5,19 @@ of every port, and a column is a port's name for it. An empty cell says the port
 point. A name a port adds or changes is added or changed here in the same change. Before a port's
 first version its names are free; after it, a rename is a major version.
 
-The names of the Java, the TypeScript, the Go and the Rust are those of each port's first
-implementation, and none is released. **The column of the Python is a proposal**: it is not written.
-It is a start for the port's writer, who changes a name here where the language asks for another.
-What goes with the names of the Go and the Rust, and what is proposed beside those of the Python, is
-below, under Beside the names.
+The names are those of each port's first implementation, and none is released. What goes with the
+names of the Python, the Go and the Rust is below, under Beside the names.
 
 The conformance contract's entry points are among the rows. The two options are on a text and not on
 a value, so no port judges a value by them.
 
 ## The value
 
-| Question | Java | TypeScript | Python, proposed | Go | Rust |
+| Question | Java | TypeScript | Python | Go | Rust |
 | -------- | ---- | ---------- | --- | --- | --- |
 | A pointer | `JsonPointer`, a class holding its tokens | `JsonPointer`, its text under a branded type | `JsonPointer`, a class that does not change | `jsontext.Pointer`, the standard library's | `JsonPointer`, a struct that holds the text |
 | The pointer of no token | `JsonPointer.EMPTY` | `EMPTY_JSON_POINTER`, the empty string | `JsonPointer()` | `""`, the zero value | `JsonPointer::default()` |
-| A pointer from its tokens | `JsonPointer.of(String...)`, `JsonPointer.of(List<String>)` | `jsonPointerFromTokens(tokens)` | `JsonPointer(tokens)`, of any iterable of `str` | `FromTokens(tokens...)`, a `jsontext.Pointer` and an `error` | `JsonPointer::from_tokens(tokens)`, which refuses nothing |
+| A pointer from its tokens | `JsonPointer.of(String...)`, `JsonPointer.of(List<String>)` | `jsonPointerFromTokens(tokens)` | `JsonPointer(tokens)`, of any iterable of `str` but a `str` | `FromTokens(tokens...)`, a `jsontext.Pointer` and an `error` | `JsonPointer::from_tokens(tokens)`, which refuses nothing |
 | Its tokens, decoded | `pointer.tokens()`, an immutable `List<String>` | `jsonPointerTokens(pointer)`, a new `string[]` | `pointer.tokens`, a tuple of `str` | `pointer.Tokens()`, the host's, an iterator of `string` | `pointer.tokens()`, an iterator of `Cow<str>` |
 | How many tokens, and the one at an index | `pointer.size()`, `pointer.token(index)` | `jsonPointerTokens(pointer).length`, `jsonPointerTokens(pointer)[index]` | `len(pointer.tokens)`, `pointer.tokens[index]` | `slices.Collect` of those, then `len` and an index, the language's | `.count()` and `.nth(index)` of those, the language's |
 | Without its last token | `pointer.parent()`, which throws `IllegalStateException` for the pointer of no token | `jsonPointerParent(pointer)`, `undefined` for the pointer of no token | `pointer.parent`, `None` for the pointer of no token | `pointer.Parent()`, the host's, itself for the pointer of no token | `pointer.parent()`, an `Option<JsonPointer>`, `None` for the pointer of no token |
@@ -29,7 +26,7 @@ a value, so no port judges a value by them.
 
 ## A pointer's text
 
-| Question | Java | TypeScript | Python, proposed | Go | Rust |
+| Question | Java | TypeScript | Python | Go | Rust |
 | -------- | ---- | ---------- | --- | --- | --- |
 | A read that raises a refusal | `JsonPointer.parse(text)` | `parseJsonPointer(text)` | `JsonPointer.parse(text)` | `Parse(text)`, a `jsontext.Pointer` and an `error` | `JsonPointer::parse(text)`, a `Result`, and `FromStr` |
 | A read that answers nothing where it refuses | `JsonPointer.tryParse(text)`, an `Optional<JsonPointer>` | `tryParseJsonPointer(text)`, `undefined` where it refuses | `JsonPointer.try_parse(text)`, which answers `None` | | `.ok()` of the `Result`, the language's |
@@ -45,7 +42,7 @@ a value, so no port judges a value by them.
 
 ## A URI fragment identifier
 
-| Question | Java | TypeScript | Python, proposed | Go | Rust |
+| Question | Java | TypeScript | Python | Go | Rust |
 | -------- | ---- | ---------- | --- | --- | --- |
 | A read that raises a refusal | `JsonPointer.parseFragment(text)` | `parseJsonPointerFragment(text)` | `JsonPointer.parse_fragment(text)` | `ParseFragment(text)`, a `jsontext.Pointer` and an `error` | `JsonPointer::parse_fragment(text)`, a `Result` |
 | A read that answers nothing where it refuses | `JsonPointer.tryParseFragment(text)` | `tryParseJsonPointerFragment(text)` | `JsonPointer.try_parse_fragment(text)` | | `.ok()` of the `Result`, the language's |
@@ -65,18 +62,18 @@ throws `IndexOutOfBoundsException`, however many they are, and writes nothing.
 Every read above holds its text to the default maximum length, 1,024 octets of UTF-8 for a pointer
 and 8,192 for a fragment. A parser made with options holds another.
 
-| Question | Java | TypeScript | Python, proposed | Go | Rust |
+| Question | Java | TypeScript | Python | Go | Rust |
 | -------- | ---- | ---------- | --- | --- | --- |
 | A parser of a pointer's text, made from options | `JsonPointer.parser()` ... `.build()`, a `JsonPointerParser` | `jsonPointerParser(options)`, a `JsonPointerParser` | `JsonPointerParser(max_length=..., min_length=...)`, each by keyword | `NewParser(ParserOptions{MaxLength: new(64)})`, and an `error` | `JsonPointerParser::builder().min_length(n).max_length(n).build()`, a `Result` |
 | A parser of a fragment, made from options | `JsonPointer.fragmentParser()` ... `.build()`, a `JsonPointerParser` | `jsonPointerFragmentParser(options)`, a `JsonPointerParser` | `JsonPointerFragmentParser(max_length=..., min_length=...)` | `NewFragmentParser(ParserOptions{MaxLength: new(64)})`, and an `error` | `JsonPointerParser::fragment_builder()`, then the same, a `Result` |
 | The greatest length, 8,192 at most for a pointer and 65,536 for a fragment | `maxLength` | `maxLength` | `max_length` | `MaxLength`, a field of `ParserOptions` | `max_length(n)` |
 | The least length | `minLength` | `minLength` | `min_length` | `MinLength` | `min_length(n)` |
-| Its reads | `parse`, `tryParse`, `isValid` and `reader`, each in the forms above | `parse`, `tryParse`, `isValid` and `refusal` | `parse`, `try_parse`, `is_valid` | `Parse`, `Valid` | `parse`, `is_valid` |
+| Its reads | `parse`, `tryParse`, `isValid` and `reader`, each in the forms above | `parse`, `tryParse`, `isValid` and `refusal` | `parse`, `try_parse`, `is_valid`, each with `pos` and `endpos` | `Parse`, `Valid` | `parse`, `is_valid` |
 | Options no parser has | `IllegalArgumentException` from `build()` | `RangeError` | `ValueError`, or `TypeError` for a wrong type | the `error` of `NewParser` and `NewFragmentParser` | `BuildError` from `build()` |
 
 ## A token
 
-| Question | Java | TypeScript | Python, proposed | Go | Rust |
+| Question | Java | TypeScript | Python | Go | Rust |
 | -------- | ---- | ---------- | --- | --- | --- |
 | Whether a token is an array index | `JsonPointer.isArrayIndex(token)`, and over a range | `isJsonPointerArrayIndex(token)` | `is_array_index(token)` | `IsArrayIndex(token)` | `is_array_index(token)` |
 | Its value, to 2^53 - 1 | `JsonPointer.arrayIndex(token)`, a `long`, -1 for none, and over a range | `jsonPointerArrayIndex(token)`, a `number`, `undefined` for none | `array_index(token)`, an `int` or `None` | `ArrayIndex(token)`, an `int64` and whether there is one | `array_index(token)`, an `Option<u64>`, `None` for none |
@@ -84,23 +81,23 @@ and 8,192 for a fragment. A parser made with options holds another.
 
 ## A refusal
 
-| Question | Java | TypeScript | Python, proposed | Go | Rust |
+| Question | Java | TypeScript | Python | Go | Rust |
 | -------- | ---- | ---------- | --- | --- | --- |
 | Text that is no pointer or fragment is refused | `JsonPointerSyntaxException`, an `IllegalArgumentException` | `JsonPointerSyntaxError`, a `SyntaxError` | `JsonPointerSyntaxError` | `*ParseError` | `JsonPointerError::Syntax` |
 | Why, and where | `exception.reason()`, `exception.index()` | `error.reason`, `error.index` | `error.reason`, whose type is `Reason`, and `error.index` | `Reason` and `Index` | `reason`, a `Reason`, and `index` |
 | The five reasons | `CHARACTER`, `PERCENT`, `ENCODING`, `START`, `ESCAPE` | the same, as strings | the same, as strings | `ReasonCharacter`, `ReasonPercent`, `ReasonEncoding`, `ReasonStart`, `ReasonEscape`, whose text is the suite's | `Character`, `Percent`, `Encoding`, `Start`, `Escape` |
 | A text of a length the options refuse | `JsonPointerConstraintException`, an `IllegalArgumentException` | `JsonPointerConstraintError`, a `RangeError` | `JsonPointerConstraintError` | `*ConstraintError` | `JsonPointerError::Constraint` |
 | Which option | `exception.constraint()`: `MIN_LENGTH`, `MAX_LENGTH` | `error.constraint`, the same, as strings | `error.constraint`, the same, as strings, whose type is `Constraint` | `Constraint`: `ConstraintMinLength` or `ConstraintMaxLength`, whose text is the field's name: `MinLength` | `constraint`, a `Constraint`: `MinLength` or `MaxLength` |
-| A token to write that holds a lone surrogate is refused | `IllegalArgumentException`, from `of` and `child` | `RangeError`, from `jsonPointerFromTokens` and `jsonPointerChild` | `ValueError`, from `JsonPointer` and `child` | `*TokenError`, from `FromTokens` and `Child`, of a token that is no UTF-8: its `Reason` is `ReasonEncoding`, and its `Token` the place of the first such token, or -1 from `Child` | none: a `str` is UTF-8 and holds no lone surrogate |
+| A token to write that holds a lone surrogate is refused | `IllegalArgumentException`, from `of` and `child` | `RangeError`, from `jsonPointerFromTokens` and `jsonPointerChild` | a plain `ValueError`, from `JsonPointer` and `child`, with no reason and no index: its message says which token | `*TokenError`, from `FromTokens` and `Child`, of a token that is no UTF-8: its `Reason` is `ReasonEncoding`, and its `Token` the place of the first such token, or -1 from `Child` | none: a `str` is UTF-8 and holds no lone surrogate |
 
 An index counts each port's own unit: UTF-16 units of a string and octets of an array, in the Java
-and the TypeScript, and bytes in the Go and the Rust. A reader converts it to the cases' code
-points.
+and the TypeScript, code points in the Python, and bytes in the Go and the Rust. A reader converts
+it to the cases' code points, which the Python's is.
 
-Either refusal of a text is a `JsonPointerError`, a `ValueError`, in the Python as proposed. In the
-Go each is a type of its own, a pointer that `errors.As` finds. In the Rust the two are the members
-of one enum, `JsonPointerError`. It, `Reason` and `Constraint` are `#[non_exhaustive]`, so a `match`
-on one has an arm for the rest.
+Either refusal of a text is a `JsonPointerError`, a `ValueError`, in the Python. In the Go each is a
+type of its own, a pointer that `errors.As` finds. In the Rust the two are the members of one enum,
+`JsonPointerError`. It, `Reason` and `Constraint` are `#[non_exhaustive]`, so a `match` on one has
+an arm for the rest.
 
 ## What the host answers
 
@@ -127,19 +124,37 @@ Python 3.11 and 3.15, Go 1.27.5 and Rust 1.100.
 
 ## Beside the names
 
-**The Python, as proposed.**
+**The Python.**
 
-- It is imported as `ltr8.jsonpointer`.
+- It is imported as `ltr8.jsonpointer`, of the package `ltr8-jsonpointer`. `ltr8` is a namespace
+  package that the libraries of the family share.
 - A text is a `str`, and an index counts code points. No read takes `bytes`, which is a `TypeError`,
   so the port declares that it lacks `octets`. It asks the cases of a lone surrogate, in a text and
   in a token to write, since a `str` holds one.
+- **A text, a token and the tokens are given by place alone**, and each option by keyword alone:
+  `JsonPointer(tokens=...)` is a `TypeError`.
 - `JsonPointer("abc")` would be a pointer of three tokens, since a `str` is an iterable of `str`. So
   it is a `TypeError`.
-- The length of a text is the octets of its UTF-8. `len(text)` is that number where
-  `text.isascii()`, which reads no character of the text. Another text of more characters than the
-  limit is past it, and one of fewer is counted.
-- An option is unset where it is `None`, and a 0 is set. A `bool` is no number here: it is a
-  `TypeError`.
+- **A token that holds a lone surrogate is a plain `ValueError`**, and no `JsonPointerError`: no
+  text was read, so there is no reason and no index. A caller who catches `JsonPointerError` does
+  not catch it.
+- `pos` and `endpos` are held to the text: one below 0 is 0, and one past the end is the end,
+  however large. The length judged is the part's.
+- A `JsonPointer` holds the text alone, and decodes its tokens each time they are asked for. It does
+  not change, it pickles, and it has no `len`. So the pointer of no token is true, and `try_parse`
+  is compared with `None`.
+- The length of a text is the octets of its UTF-8, a lone surrogate three. A text of more characters
+  than the limit is past it, and one of ASCII is as many octets as characters. Another is encoded to
+  be counted, unless four octets a character are within the limit.
+- **A read of a fragment that holds an escape takes memory**, up to ten times its octets. The
+  dearest is one of `=` signs, of which 65,536 octets take 656 KB. A fragment with no escape, or a
+  pointer of ASCII, takes next to none beyond the text it answers.
+- An option is unset where it is `None`, and a 0 is set. A `bool` is no number here, and neither is
+  a `float`: each is a `TypeError`. Two parsers of a kind are equal where they were made of the same
+  options. One given the default as its `max_length` admits what one with none admits, and is not
+  equal to it.
+- The message of a refusal holds no character of the text. The traceback of one that was caught
+  holds the text, as any exception's does.
 
 **The Go.**
 

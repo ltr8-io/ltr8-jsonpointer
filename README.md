@@ -17,10 +17,8 @@ and 8,192 for a fragment. The limits are the library's and no standard's. A call
 8,192 and 65,536 at most: [`docs/surface.md`](docs/surface.md) names the option. A longer text takes
 a parser of one's own. Making and writing a pointer are not limited.
 
-The project is being set up. The Java, the TypeScript, the Go and the Rust each hold a first
-implementation, and nothing is released. The Python is to be written.
-[`docs/surface.md`](docs/surface.md) gives each question and its name in each language, proposed for
-the Python.
+The project is being set up. Every port holds a first implementation, and nothing is released.
+[`docs/surface.md`](docs/surface.md) gives each question and its name in each language.
 
 ## The ports
 
@@ -28,7 +26,7 @@ the Python.
 | ---------- | ------------------------------------------------------------------------------------- | ---------------------------------------- | ------------- | ----------------------------- |
 | Java       | [ltr8-jsonpointer-java](https://github.com/ltr8-io/ltr8-jsonpointer-java)             | `io.ltr8:ltr8-jsonpointer`               | nothing       | Java 21                       |
 | TypeScript | [ltr8-jsonpointer-typescript](https://github.com/ltr8-io/ltr8-jsonpointer-typescript) | `@ltr8/jsonpointer`                      | nothing       | Node 24, or a current browser |
-| Python     | [ltr8-jsonpointer-python](https://github.com/ltr8-io/ltr8-jsonpointer-python)         | `ltr8-jsonpointer`                       | to be written | Python 3.11                   |
+| Python     | [ltr8-jsonpointer-python](https://github.com/ltr8-io/ltr8-jsonpointer-python)         | `ltr8-jsonpointer`                       | nothing       | Python 3.11                   |
 | Go         | [ltr8-jsonpointer-go](https://github.com/ltr8-io/ltr8-jsonpointer-go)                 | `github.com/ltr8-io/ltr8-jsonpointer-go` | nothing       | Go 1.27                       |
 | Rust       | [ltr8-jsonpointer-rust](https://github.com/ltr8-io/ltr8-jsonpointer-rust)             | `ltr8-jsonpointer`                       | nothing       | Rust 1.85                     |
 
