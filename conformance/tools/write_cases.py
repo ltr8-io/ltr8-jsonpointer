@@ -442,9 +442,29 @@ def families() -> tuple[list[lc.Family], list[lc.Family]]:
     module_tables(w)
     sampled(w)
     choice_length_limit(w)
+    host_patterns(w)
     disputed = [lc.Family(name, f"The cases of {name} on which a port and the suite disagree.", cases)
                 for name, cases in w.disputed.items()]  # fmt: skip
     return w.families, disputed
+
+
+def host_patterns(w: Writer) -> None:
+    cases = w.family(
+        "host-patterns",
+        "Texts that a host's pattern or its reader of an integer takes, and the grammars do not: a"
+        " line's end after a token, where a pattern's $ may match, digits of other scripts after"
+        " ASCII's, and a line's end within a pointer, which is a character as any other.",
+    )
+    for text in ["0\n", "10\n", "1\r", "0\r\n", "10\u2028", "1\n2", "a\n1", "\n1", "1\t", "1\u00a0",
+                 "1\0", "1\u0660", "10\uff11", "1\u00b2", "\u00b2", "\u0661\u0662", "1\U0001d7ce",
+                 "1_0", "0b1", "-\n", "\n-"]:  # fmt: skip
+        w.read(cases, "host-patterns", "index", "array-index", text)
+    for text in ["/a\n", "/\n", "\n", "/%41\n", "/a\r\n", "/a\nb", "/%4\n", "/%1\u0661", "/%\uff11a",
+                 "/%\u0661\u0662", "/%4_", "/%+a", "/% a", "/%a "]:  # fmt: skip
+        w.read(cases, "host-patterns", "fragment", "fragment", text)
+    for text in ["/a\n", "/a\nb", "/a\n/b", "/\r\n", "/a\u2028b/c", "/a\u0085", "a\n/b", "\n", "/a\nb~",
+                 "/\n~2", "/~\n", "/~0\n~1\n", "/a~\n0"]:  # fmt: skip
+        w.read(cases, "host-patterns", "pointer", "pointer", text)
 
 
 # RFC 6901 section 5's table, each text as the JSON string's value, and section 6's, each without
