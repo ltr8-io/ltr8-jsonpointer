@@ -20,6 +20,7 @@ import random
 import re
 import sys
 import urllib.parse
+from collections.abc import Iterator
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -602,6 +603,14 @@ def beyond_ascii(w: Writer) -> None:
         w.read(cases, "beyond-ascii", "index", "array-index", text)
     for cps in [[0xD800], [ord("1"), 0xDC00], [0xDBFF, ord("0")]]:
         w.read(cases, "beyond-ascii", "index-surrogate", "array-index", cps)
+    # Each octet that begins a character, in a pointer that is one and in one refused after it.
+    for pair in lead_characters():
+        encoded = percent(pair.encode())
+        w.read(cases, "beyond-ascii", "pointer-lead", "pointer", f"/a{pair}/b")
+        w.read(cases, "beyond-ascii", "pointer-lead", "pointer", f"/a{pair}~")
+        w.read(cases, "beyond-ascii", "fragment-lead", "fragment", f"/a{encoded}/b")
+        w.read(cases, "beyond-ascii", "fragment-lead", "fragment", f"/a{encoded}~")
+        w.read(cases, "beyond-ascii", "index-lead", "array-index", pair)
 
 
 def choice_lone_surrogates(w: Writer) -> None:
@@ -632,6 +641,36 @@ ILL_FORMED = [b"\x80", b"\xbf", b"\xc0\x80", b"\xc1\xbf", b"\xc2", b"\xc2\x41", 
               b"\xf0\x80\x80\x80", b"\xf0\x8f\xbf\xbf", b"\xf4\x90\x80\x80", b"\xf5\x80\x80\x80",
               b"\xf0\x9f\x98", b"\xf0\x9f\x98\x41", b"\xf8\x88\x80\x80\x80", b"\xfe", b"\xff",
               b"\xc3\xc3", b"\xe2\x82\xc3"]  # fmt: skip
+
+
+def leads() -> Iterator[tuple[int, int, int, bytes]]:
+    """Each octet that begins a character of two or more, the least and the greatest octet that may
+    come second, and the octets that then finish it: the Unicode Standard, Table 3-7."""
+    for lead in range(0xC2, 0xF5):
+        least, greatest = {0xE0: 0xA0, 0xF0: 0x90}, {0xED: 0x9F, 0xF4: 0x8F}
+        after = b"" if lead < 0xE0 else b"\x80" if lead < 0xF0 else b"\x80\x80"
+        yield lead, least.get(lead, 0x80), greatest.get(lead, 0xBF), after
+
+
+def lead_characters() -> Iterator[str]:
+    """For each such octet, the first character and the last that it begins."""
+    for lead, least, greatest, after in leads():
+        first, last = bytes([lead, least]) + after, bytes([lead, greatest]) + b"\xbf" * len(after)
+        yield first.decode() + last.decode()
+
+
+def lead_faults() -> Iterator[bytes]:
+    """Each such octet and the octet just below and just above those that may come second: the two
+    alone, and with the octets that would finish the character."""
+    for lead, least, greatest, after in leads():
+        for second in (least - 1, greatest + 1):
+            yield bytes([lead, second])
+            if after:
+                yield bytes([lead, second]) + after
+
+
+def percent(octets: bytes) -> str:
+    return "".join(f"%{o:02X}" for o in octets)
 
 
 def octets(w: Writer) -> None:
@@ -693,6 +732,8 @@ def octets(w: Writer) -> None:
     text = b"/a%41~0/"
     add("added", *(text[:at] + b"\xbf" + text[at:] for at in range(len(text) + 1)), fmt="fragment")
     add("alone", b"\x80", b"\xff", b"\xc3", b"\xbf" * 8, fmt="fragment")
+    # An octet that begins a character, and one that may not come second after it.
+    add("lead", *(b"/a" + bad for bad in lead_faults()))
 
 
 def fragment_grammar(w: Writer) -> None:
@@ -756,6 +797,8 @@ def percent_utf8(w: Writer) -> None:
         encoded = "".join(f"%{o:02X}" for o in bad)
         for text in [f"/{encoded}", f"/a{encoded}b", f"{encoded}/", f"/~2{encoded}", f"/{encoded}~"]:  # fmt: skip
             w.read(cases, "percent-utf8", "ill-formed", "fragment", text)
+    for bad in lead_faults():
+        w.read(cases, "percent-utf8", "lead", "fragment", "/a" + percent(bad))
 
 
 def choice_fragment_input(w: Writer) -> None:
@@ -984,6 +1027,10 @@ def choice_length_limit(w: Writer) -> None:
         add("as-written", "fragment", text)
     for text in ["/%41%41%C3%A9", "/%41%41%C3%A9a", "/%41%41%80", "/%41 "]:
         add("as-written", "fragment", text, {"min_length": 13})
+    # Each octet that begins a character is counted, with those that follow it.
+    every = "/" + "".join(lead_characters())
+    for n in (len(every.encode()), len(every.encode()) - 1):
+        add("lead", "pointer", every, {"max_length": n})
 
 
 if __name__ == "__main__":
