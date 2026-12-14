@@ -103,7 +103,6 @@ The types are decided: a text is each language's own, and a pointer is the stand
 `jsontext.Pointer` in Go, which starts the port at Go 1.27, and a small type of the library's in
 Python and in Rust, whose standard libraries have none. The rest is proposed.
 
-
 **A pointer has exactly one text, so the type may hold the text alone.** Two are equal where their
 texts are, which makes one a key of a map with no more work, and the empty text is the pointer of no
 token. The tokens are decoded when they are asked for.
@@ -142,7 +141,6 @@ that has no options and no lone surrogate, 2,321 of a pointer or a fragment, wit
   `ENCODING`.
 - A token is a `string` too, so `FromTokens` and `Child` can be given what is no UTF-8. They refuse
   it, for `ENCODING`, with a `*TokenError`: it says which token and has no index of a text.
-
 - An option is a `*int`, unset where it is `nil`, since a `max_length` of 0 is one that a caller
   sets. Go writes one as `new(64)`.
 - The package is `jsonpointer`, in the module `github.com/ltr8-io/ltr8-jsonpointer-go`.
@@ -175,7 +173,7 @@ these, and its own tests hold them, since no case states one:
 | `Parse`, `ParseFragment`, `FromTokens` | none is given a pointer, and what each answers with no `error` is always one |
 | `Child(pointer, token)` | refused with the `*ParseError` of the pointer's text, its reason and its index; the pointer is judged before the token |
 | `Fragment(pointer)` | refused with the same `*ParseError` |
-| `Parse(string(pointer))`, `Valid(string(pointer))` | what they answer of any text: this is how a caller judges a value |
+| `Parse(string(pointer))`, `Valid(string(pointer))` | what they answer of any text: this is how a caller judges a value, and the host's `IsValid` judges one longer than the default |
 | `IsArrayIndex`, `ArrayIndex`, `IsAfterLast` | each is given a token and not a pointer, and refuses nothing |
 
 `Child` and `Fragment` judge the form alone. They hold no length, as no writer does: a pointer
