@@ -648,6 +648,52 @@ def octets(w: Writer) -> None:
         for data in [b"/" + bad, b"/%" + bad, b"/a b" + bad, b"/%41" + bad]:
             w.read(cases, "octets", "fragment", "fragment", octets=data)
 
+    def add(group: str, *texts: bytes, fmt: str = "pointer") -> None:
+        for text in texts:
+            w.read(cases, "octets", f"{fmt}.{group}", fmt, octets=text)
+
+    wholes = [c.encode() for c in ("\u00e9", "\u20ac", "\U0001f600")]
+    cuts = [b"\xc3", b"\xe2\x82", b"\xf0\x9f\x98"]
+    # After a whole character or two beyond ASCII, whose octets the index counts, an octet that
+    # continues nothing, one that UTF-8 never has, and a character cut short, where the text ends
+    # and before its end.
+    for whole in wholes:
+        for bad in [b"\xbf", b"\xff", *cuts]:
+            add("whole", b"/" + whole + bad, whole + bad + whole, b"/" + whole + b"/" + bad + whole)
+        add("whole", b"/\xbf" + whole, b"/" + whole * 2 + b"~0" + whole + b"\xbf")
+        # What is no text is refused before a fault of the pointer's own, which stands before it.
+        add(
+            "whole",
+            b"/" + whole + b"~" + whole + b"\xbf",
+            whole + b"~2\xbf",
+            b"/~2" + whole + b"\xff",
+        )
+    # An octet from 80 to BF before each octet of a text, and at its end. Between two characters it
+    # continues nothing, and within one it stands in the place of the octet that would.
+    text = b"/a/" + b"~1".join(wholes) + b"/~0"
+    add("added", *(text[:at] + b"\xbf" + text[at:] for at in range(len(text) + 1)))
+    # The text ended in each place within a character.
+    add("ended", *(b"/a" + w * k + w[:n] for k in (0, 1) for w in wholes for n in range(1, len(w))))
+    add("alone", *(bad * n for bad in (b"\x80", b"\xff", b"\xe2") for n in (2, 8)))
+    # Past the lengths a host reads at once, eight octets to 64, in ASCII and beyond it.
+    for n in (7, 8, 15, 16, 31, 32, 63, 64):
+        add("long", b"/" + b"a" * (n - 1) + b"\xbf", b"/a" + wholes[0] * (n // 2 - 1) + b"\xbf")
+
+    # A fragment is judged by its characters first, each an octet, and no octet beyond ASCII is one.
+    for whole in wholes:
+        add(
+            "whole",
+            b"/" + whole + b"\xbf",
+            b"/a\xbf" + whole,
+            b"/%C3" + b"\xbf" + whole,
+            fmt="fragment",
+        )
+    add("percent", b"/%C3%A9\xbf", b"/%C3\xa9", b"/%\xbf", b"/%4\xbf", b"/%\xbf1", fmt="fragment")
+    add("percent", b"/%FF\xff", b"/%FF%\xff", b"/~2\xff", b"a\xff", b"/%7E\xbf", fmt="fragment")
+    text = b"/a%41~0/"
+    add("added", *(text[:at] + b"\xbf" + text[at:] for at in range(len(text) + 1)), fmt="fragment")
+    add("alone", b"\x80", b"\xff", b"\xc3", b"\xbf" * 8, fmt="fragment")
+
 
 def fragment_grammar(w: Writer) -> None:
     cases = w.family(
@@ -918,6 +964,20 @@ def choice_length_limit(w: Writer) -> None:
             w.refused(cases, family, f"{fmt}.refused", fmt, options)
         # A writer is not limited: the text is past what a read admits by default.
         w.write(cases, family, f"{fmt}.written", fmt, ["a" * n])
+
+        def octets(text: bytes, options: dict | None = None, fmt: str = fmt) -> None:
+            w.read(cases, family, f"{fmt}.octets", fmt, octets=text, options=options)
+
+        # Octets that are no UTF-8, each of them one, whether or not it begins a character.
+        e_acute = "\u00e9".encode()
+        for count in (n, n + 1):
+            octets(plain(count - 1).encode() + b"\xbf")
+            octets(b"/" + b"\xbf" * (count - 1))
+            octets(plain(count - 101).encode() + e_acute * 50 + b"\xbf")
+        for count in (11, 12, 13):
+            for text in [plain(count - 1).encode() + b"\xbf", plain(count - 3).encode() + e_acute + b"\xbf",
+                         b"\xbf" * count]:  # fmt: skip
+                octets(text, {"min_length": 12, "max_length": 12})
 
     encoded = "/" + "%41" * 2730 + "a"
     for text in [encoded, encoded + "a", "/" + "%C3%A9" * 1366]:
