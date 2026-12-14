@@ -76,13 +76,14 @@ A case is a JSON object with these keys, in this order:
   case. A reader reports a failure by it.
 - `format`: a string, the question asked: one of the formats this README's table lists. A format
   reads a text to a value, writes a value as text, or both.
-- `options`: absent, or an object of the options the question is asked under, each named and
-  valued as this README's table of options says for the format. An option the object does not
-  name is unset. Which reads the question is asked of follows from it (Judging a case). An
-  option whose value is a list is the set the list holds, never a way of saying the option is
-  unset. A list this README says admits what it holds admits nothing when it is empty, so no
-  parser is made with it and the case refuses the options; a list that excludes what it holds
-  excludes nothing when it is empty, and the parser is made as the options are written.
+- `options`: absent, or an object of the options the question is asked under, each named and valued
+  as this README's table of options says for the format. An option the object does not name is
+  unset, and one this README gives a default then holds it. Which reads the question is asked of
+  follows from the object (Judging a case). An option whose value is a list is the set the list
+  holds, never a way of saying the option is unset. A list this README says admits what it holds
+  admits nothing when it is empty, so no parser is made with it and the case refuses the options; a
+  list that excludes what it holds excludes nothing when it is empty, and the parser is made as the
+  options are written.
 - At most one of:
   - `input`: a text value (below), read by the format.
   - `octets`: a string of lower-case base16 digits, the octets read by a format this README says
@@ -101,11 +102,13 @@ A case is a JSON object with these keys, in this order:
     names no position. With `value`, the port's writer refuses the value, and `index` is absent: a
     value has no position. The reason is the case's name for why the value is refused, and a
     port's writer refusal need not carry it as data (Judging a case).
-  - `constraint`, a string, the name of the option the value read breaks, as `options` names it,
-    or of a rule this README lists for the format: one its parser holds every value to, which no
-    option sets. The text is of the format, and the port refuses its value with its constraint
-    refusal, naming that option or rule. A port names a constraint as it names the option or the
-    rule, in its own casing: `allow_idn` is `ALLOW_IDN` or `allowIdn`, and nothing else.
+  - `constraint`, a string, the name of the option broken, as `options` names it, which the case
+    sets or which has a default; or of a rule this README lists for the format: one its parser
+    holds every value to, which no option sets. The port refuses with its constraint refusal,
+    naming that option or rule, and no index. What breaks it is the value read, from a text of the
+    format, unless this README says that the constraint is on the text: then the text is refused
+    for it whether or not it is of the format. A port names a constraint as it names the option or
+    the rule, in its own casing: `allow_idn` is `ALLOW_IDN` or `allowIdn`, and nothing else.
   - `options`, the value `true`: building a parser with the case's options is refused.
 - `accepted`: the value read, in the shape this README gives the format. A format that answers
   only whether a text is of it reads no value: its `accepted` is `true` where the text is of it
@@ -133,9 +136,9 @@ text, so a reader tells a text written as an array by its content. A port whose 
 cannot hold a lone surrogate declares that it lacks the capability `lone_surrogates` (below).
 
 A text that holds a lone surrogate has no octets: no UTF-8 encodes it, and it is never read as
-octets. An encoder that writes U+FFFD in its place, as JavaScript's `TextEncoder` and Java's
-`String.getBytes` do, gives the octets of another text, so a reader that reads a case's `input`
-as its UTF-8 octets asks no such read of such an input.
+octets. An encoder that writes another character in its place, as JavaScript's `TextEncoder` writes
+U+FFFD and Java's `String.getBytes` a question mark, gives the octets of another text, so a reader
+that reads a case's `input` as its UTF-8 octets asks no such read of such an input.
 
 ## Indexes and lengths
 
@@ -150,8 +153,12 @@ outside the text, or inside a character, fails the case: the reader never reads 
 
 A length a format judges a text by, a whole number of quanta or a maximum, counts code points too,
 unless this README says otherwise for the format. Most texts are ASCII, where every unit agrees. A
-length an option states is another: it counts the value's own unit, which this README names for
-the option, and not the text's.
+length an option states of the value counts the value's own unit, which this README names for the
+option.
+
+A length an option states of the text is the number of octets of its UTF-8, in every port. A lone
+surrogate, which has no UTF-8, counts three, and a surrogate pair four. Where the input is `octets`,
+the length is their number.
 
 ## Judging a case
 
@@ -181,9 +188,12 @@ case:
   none. The refusal answered without raising gives the same. Every other read refuses. A port that
   gives the format no raising read, only a boolean or an absent value, is held to the verdict
   alone.
-- **Refused, with a constraint.** The raising read raises the port's constraint refusal, naming
-  the case's option or rule. The judgement by the case's options of the value read with none
-  names the same. Every other read refuses.
+- **Refused, with a constraint.** The raising read raises the port's constraint refusal, naming the
+  case's option or rule, and the refusal answered without raising names the same. So does the
+  judgement, by the case's options, of the value that the text reads to with every option taken away
+  that names a constraint on the value, and none that names one on the text. The judgement is not
+  asked where the constraint is on the text, since no value is judged, nor where no read of the port
+  gives the value, as where each holds the rule that is broken. Every other read refuses.
 - **Refused, the options.** Making the parser with the case's options is refused. This is a
   verdict alone: a case never states why options admit nothing, and the names a port gives to why
   are its own, in its language's idiom.
@@ -339,6 +349,36 @@ still be refused.
   spelling with the fewest encodings. So the fragment written may differ from the one read; the
   tokens it reads to are the same.
 
+### The length of a text
+
+`pointer` and `fragment` each hold the length of the text they read to two options, before any
+character is read. A case states them in its `options`, and each is an integer.
+
+| Option | Admits | Where a case does not set it |
+|---|---|---|
+| `min_length` | a text of at least this length, 0 or more | any length |
+| `max_length`, of a `pointer` | a text of at most this length, 0 to 8,192 | 1,024 |
+| `max_length`, of a `fragment` | a text of at most this length, 0 to 65,536 | 8,192 |
+
+The length is the octets of the text's UTF-8 (Indexes and lengths), as the text is written: `~0`
+counts two, and in a fragment `%C3%A9` counts six. So 341 characters of three octets after a `/` are
+a pointer of 1,024 and are read by default, and 342 are refused. A read of a range holds the range's
+length.
+
+A text of a length they refuse is refused for that, whatever else is wrong with it, naming the
+option and no index. The refusal is a constraint on the text, so no value is judged by it.
+
+The empty text is a pointer, so a `max_length` of 0 admits it and nothing more. A parser is not
+made, and the case is `{"options": true}`, where either option is negative, where `max_length` is
+above its upper bound, or where `min_length` is above `max_length`, set or by default.
+
+The defaults and the upper bounds are the library's own: RFC 6901 bounds no pointer, and RFC 3986 no
+fragment.
+
+A limit is on a text that is read. Making a pointer from its tokens is not limited, nor is writing
+one, so a port may write a text longer than its read admits. `array-index` is asked of a token a
+caller holds, and has no option.
+
 ### The array index
 
 The input of `array-index` is one reference token, decoded, as a value holds it: not a pointer's
@@ -364,7 +404,7 @@ tokens it reads to, and its `written` is one spelling among them. Beside the rea
 the port these of every accepted case of `pointer` and `fragment`:
 
 - the writer given the pointer read writes exactly `written`, and `written` read again by the
-  case's format is the same pointer;
+  case's format, under its `max_length` and no `min_length`, is the same pointer;
 - the pointer made from the `accepted` tokens, asked for its tokens, answers them;
 - where there is a token, the text of the pointer's parent is the text of all its tokens but the
   last, and the parent's child with the last token is the pointer;
@@ -373,8 +413,8 @@ the port these of every accepted case of `pointer` and `fragment`:
 
 ## The layers, and the refusal given
 
-A text is judged in layers, and the refusal given is the first in text order of the lowest layer
-that refuses:
+A text whose length the options refuse is refused for that. Any other is judged in layers, and the
+refusal given is the first in text order of the lowest layer that refuses:
 
 1. the fragment's grammar: `CHARACTER` and `PERCENT`, in the fragment form alone;
 2. the encoding: `ENCODING`;
@@ -410,8 +450,8 @@ points, 3 in UTF-16 units and 5 in octets, and the cases hold such texts.
 
 | Capability | Cases | A port lacks it where |
 |---|---:|---|
-| `octets` | 174 | it reads no octets |
-| `lone_surrogates` | 108 | its string cannot hold a lone surrogate |
+| `octets` | 188 | it reads no octets |
+| `lone_surrogates` | 122 | its string cannot hold a lone surrogate |
 | `ENCODING` | 16 | its token cannot hold a lone surrogate, so it has no value to refuse |
 
 ## The choices
@@ -433,20 +473,21 @@ the `choice-` family of each holds the rest.
 | [`beyond-ascii`](beyond-ascii.json) | 253 | Characters beyond ASCII and beyond the Basic Multilingual Plane in a pointer, raw and percent-encoded in a fragment, and as an array index | sections 3, 4 and 6; RFC 3986 section 3.5 |
 | [`choice-array-index-bound`](choice-array-index-bound.json) | 16 | Array indexes at and beyond 2^53 - 1 | this README, The array index |
 | [`choice-fragment-input`](choice-fragment-input.json) | 16 | Section 6's fragments with their `#`, and whole URIs, refused at the `#` or before | this README, The fragment |
+| [`choice-length-limit`](choice-length-limit.json) | 139 | Texts at the length limit and past it, by default, set lower, set higher and to its upper bound, and below and at a least length, in ASCII and beyond it, well formed and not; options that admit nothing; a text written past the limit | this README, The length of a text |
 | [`choice-lone-surrogates`](choice-lone-surrogates.json) | 60 | A lone surrogate in each place of a pointer's text, alone and with other faults, and in a token to write | this README, The text and The value |
 | [`escapes`](escapes.json) | 156 | Every token of up to three of `~`, `0`, `1`, `/` and `a` | sections 3 and 4 |
 | [`first-fault`](first-fault.json) | 176 | Texts, octets and fragments with two faults, in each order of the layers | this README, The layers |
 | [`fragment-escapes`](fragment-escapes.json) | 156 | Every token of up to three of `~`, `%7E`, `0`, `%31` and `%2F` | section 6; RFC 3986 section 2.1 |
-| [`fragment-grammar`](fragment-grammar.json) | 278 | Every ASCII character in a fragment's token and before its first separator, and `%` without two digits | RFC 3986 sections 2.1, 3.5 |
+| [`fragment-grammar`](fragment-grammar.json) | 282 | Every ASCII character in a fragment's token and before its first separator, and `%` without two digits | RFC 3986 sections 2.1, 3.5 |
 | [`fragment-spellings`](fragment-spellings.json) | 192 | Every ASCII character percent-encoded in each case, read as itself and written with the fewest encodings | section 6; RFC 3986 section 2.1 |
 | [`grammar`](grammar.json) | 424 | The empty pointer, empty tokens, each escape, and every ASCII character in a token, first, and after a `~` | section 3 |
 | [`module-tables`](module-tables.json) | 141 | Reads, refusals and writes first stated as one port's test tables; no port is the reference | as each case's |
-| [`octets`](octets.json) | 121 | Octets that are no UTF-8, read as a pointer and as a fragment | section 3; RFC 3629; the Unicode Standard, Table 3-7 |
-| [`percent-utf8`](percent-utf8.json) | 129 | A fragment's percent-encoded octets: each end of each UTF-8 length, and each kind of ill-formed sequence | section 6; RFC 3629 |
+| [`octets`](octets.json) | 131 | Octets that are no UTF-8, read as a pointer and as a fragment | section 3; RFC 3629; the Unicode Standard, Table 3-7 |
+| [`percent-utf8`](percent-utf8.json) | 139 | A fragment's percent-encoded octets: each end of each UTF-8 length, and each kind of ill-formed sequence | section 6; RFC 3629 |
 | [`rfc-examples`](rfc-examples.json) | 50 | Section 5's and section 6's tables, read and written, and section 4's `~01` | sections 4, 5 and 6 |
 | [`sampled`](sampled.json) | 300 | Pointers and fragments of random tokens, and each with one character changed, removed or added | as each case's |
 | [`writes`](writes.json) | 322 | Tokens written as a pointer and as a fragment: every ASCII character, escapes, empty tokens, characters beyond ASCII | sections 3 and 6; RFC 3986 section 2.1 |
-| Total | 2,957 | | |
+| Total | 3,120 | | |
 
 Every verdict, every value and every text written in the suite is computed twice: by
 `../tools/write_cases.py`'s own scan, written from this README with its own UTF-8 decoder, and by
