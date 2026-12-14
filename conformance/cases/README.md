@@ -472,7 +472,7 @@ points, 3 in UTF-16 units and 5 in octets, and the cases hold such texts.
 
 | Capability | Cases | A port lacks it where |
 |---|---:|---|
-| `octets` | 188 | it reads no octets |
+| `octets` | 364 | it reads no octets |
 | `lone_surrogates` | 122 | its string cannot hold a lone surrogate, or is octets |
 | `ENCODING` | 16 | its token cannot hold a lone surrogate, so it has no value to refuse |
 
@@ -495,7 +495,7 @@ the `choice-` family of each holds the rest.
 | [`beyond-ascii`](beyond-ascii.json) | 253 | Characters beyond ASCII and beyond the Basic Multilingual Plane in a pointer, raw and percent-encoded in a fragment, and as an array index | sections 3, 4 and 6; RFC 3986 section 3.5 |
 | [`choice-array-index-bound`](choice-array-index-bound.json) | 16 | Array indexes at and beyond 2^53 - 1 | this README, The array index |
 | [`choice-fragment-input`](choice-fragment-input.json) | 16 | Section 6's fragments with their `#`, and whole URIs, refused at the `#` or before | this README, The fragment |
-| [`choice-length-limit`](choice-length-limit.json) | 139 | Texts at the length limit and past it, by default, set lower, set higher and to its upper bound, and below and at a least length, in ASCII and beyond it, well formed and not; options that admit nothing; a text written past the limit | this README, The length of a text |
+| [`choice-length-limit`](choice-length-limit.json) | 169 | Texts at the length limit and past it, by default, set lower, set higher and to its upper bound, and below and at a least length, in ASCII and beyond it, well formed and not, and octets that are no UTF-8; options that admit nothing; a text written past the limit | this README, The length of a text |
 | [`choice-lone-surrogates`](choice-lone-surrogates.json) | 60 | A lone surrogate in each place of a pointer's text, alone and with other faults, and in a token to write | this README, The text and The value |
 | [`escapes`](escapes.json) | 156 | Every token of up to three of `~`, `0`, `1`, `/` and `a` | sections 3 and 4 |
 | [`first-fault`](first-fault.json) | 176 | Texts, octets and fragments with two faults, in each order of the layers | this README, The layers |
@@ -505,12 +505,12 @@ the `choice-` family of each holds the rest.
 | [`grammar`](grammar.json) | 424 | The empty pointer, empty tokens, each escape, and every ASCII character in a token, first, and after a `~` | section 3 |
 | [`host-patterns`](host-patterns.json) | 48 | Texts that a host's pattern or its reader of an integer takes and the grammars do not: a line's end after a token, digits of other scripts after ASCII's, and a line's end within a pointer, which is a character as any other | sections 3, 4 and 6; RFC 3986 sections 2.1, 3.5 |
 | [`module-tables`](module-tables.json) | 141 | Reads, refusals and writes first stated as one port's test tables; no port is the reference | as each case's |
-| [`octets`](octets.json) | 131 | Octets that are no UTF-8, read as a pointer and as a fragment | section 3; RFC 3629; the Unicode Standard, Table 3-7 |
+| [`octets`](octets.json) | 277 | Octets that are no UTF-8, read as a pointer and as a fragment: alone, after whole characters of two octets, three and four, before each octet of a text and at its end, a character cut where the text ends, and long texts | section 3; RFC 3629; the Unicode Standard, Table 3-7 |
 | [`percent-utf8`](percent-utf8.json) | 139 | A fragment's percent-encoded octets: each end of each UTF-8 length, and each kind of ill-formed sequence | section 6; RFC 3629 |
 | [`rfc-examples`](rfc-examples.json) | 50 | Section 5's and section 6's tables, read and written, and section 4's `~01` | sections 4, 5 and 6 |
 | [`sampled`](sampled.json) | 300 | Pointers and fragments of random tokens, and each with one character changed, removed or added | as each case's |
 | [`writes`](writes.json) | 322 | Tokens written as a pointer and as a fragment: every ASCII character, escapes, empty tokens, characters beyond ASCII | sections 3 and 6; RFC 3986 section 2.1 |
-| Total | 3,168 | | |
+| Total | 3,344 | | |
 
 Every verdict, every value and every text written in the suite is computed twice: by
 `../tools/write_cases.py`'s own scan, written from this README with its own UTF-8 decoder, and by
