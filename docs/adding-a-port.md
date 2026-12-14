@@ -75,6 +75,8 @@ all that its author needs.
     past 2^53 - 1, each as `surface.md` says;
   - two pointers that are equal have one hash, where the language has one, and a caller who changes
     the list of tokens he gave or was given changes no pointer;
+  - a value that is no pointer, where the type is the host's and can hold one: each function of the
+    port that is given a pointer answers of it as `surface.md` says;
   - an option that is no whole number, where the language lets a caller write it;
   - a read of a range of a larger text, where the port has one: what stands before and after the
     range changes no answer, the length is the range's, and an index counts from the start that

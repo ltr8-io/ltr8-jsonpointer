@@ -17,20 +17,20 @@ a value, so no port judges a value by them.
 
 | Question | Java | TypeScript | Python, proposed | Go, proposed | Rust, proposed |
 | -------- | ---- | ---------- | --- | --- | --- |
-| A pointer | `JsonPointer`, a class holding its tokens | `JsonPointer`, its text under a branded type | `JsonPointer`, a class that does not change | `Pointer`, a struct that holds the text | `JsonPointer`, a struct that holds the text |
-| The pointer of no token | `JsonPointer.EMPTY` | `EMPTY_JSON_POINTER`, the empty string | `JsonPointer()` | `Pointer{}`, the zero value | `JsonPointer::default()` |
-| A pointer from its tokens | `JsonPointer.of(String...)`, `JsonPointer.of(List<String>)` | `jsonPointerFromTokens(tokens)` | `JsonPointer(tokens)`, of any iterable of `str` | `FromTokens(tokens...)`, and an `error` | `JsonPointer::from_tokens(tokens)`, which refuses nothing |
-| Its tokens, decoded | `pointer.tokens()`, an immutable `List<String>` | `jsonPointerTokens(pointer)`, a new `string[]` | `pointer.tokens`, a tuple of `str` | `pointer.Tokens()`, a new `[]string` | `pointer.tokens()`, an iterator of `Cow<str>` |
-| How many tokens, and the one at an index | `pointer.size()`, `pointer.token(index)` | `jsonPointerTokens(pointer).length`, `jsonPointerTokens(pointer)[index]` | `len(pointer.tokens)`, `pointer.tokens[index]` | `len` and an index of those, the language's | `.count()` and `.nth(index)` of those, the language's |
-| Without its last token | `pointer.parent()`, which throws `IllegalStateException` for the pointer of no token | `jsonPointerParent(pointer)`, `undefined` for the pointer of no token | `pointer.parent`, `None` for the pointer of no token | `pointer.Parent()`, and whether there is one | `pointer.parent()`, an `Option<JsonPointer>` |
-| With one more token | `pointer.child(token)` | `jsonPointerChild(pointer, token)` | `pointer.child(token)` | `pointer.Child(token)`, and an `error` | `pointer.child(token)`, which refuses nothing |
+| A pointer | `JsonPointer`, a class holding its tokens | `JsonPointer`, its text under a branded type | `JsonPointer`, a class that does not change | `jsontext.Pointer`, the standard library's | `JsonPointer`, a struct that holds the text |
+| The pointer of no token | `JsonPointer.EMPTY` | `EMPTY_JSON_POINTER`, the empty string | `JsonPointer()` | `""`, the zero value | `JsonPointer::default()` |
+| A pointer from its tokens | `JsonPointer.of(String...)`, `JsonPointer.of(List<String>)` | `jsonPointerFromTokens(tokens)` | `JsonPointer(tokens)`, of any iterable of `str` | `FromTokens(tokens...)`, a `jsontext.Pointer` and an `error` | `JsonPointer::from_tokens(tokens)`, which refuses nothing |
+| Its tokens, decoded | `pointer.tokens()`, an immutable `List<String>` | `jsonPointerTokens(pointer)`, a new `string[]` | `pointer.tokens`, a tuple of `str` | `pointer.Tokens()`, the host's, an iterator of `string` | `pointer.tokens()`, an iterator of `Cow<str>` |
+| How many tokens, and the one at an index | `pointer.size()`, `pointer.token(index)` | `jsonPointerTokens(pointer).length`, `jsonPointerTokens(pointer)[index]` | `len(pointer.tokens)`, `pointer.tokens[index]` | `slices.Collect` of those, then `len` and an index, the language's | `.count()` and `.nth(index)` of those, the language's |
+| Without its last token | `pointer.parent()`, which throws `IllegalStateException` for the pointer of no token | `jsonPointerParent(pointer)`, `undefined` for the pointer of no token | `pointer.parent`, `None` for the pointer of no token | `pointer.Parent()`, the host's, itself for the pointer of no token | `pointer.parent()`, an `Option<JsonPointer>` |
+| With one more token | `pointer.child(token)` | `jsonPointerChild(pointer, token)` | `pointer.child(token)` | `Child(pointer, token)`, and an `error` | `pointer.child(token)`, which refuses nothing |
 | Equality | `equals`, `hashCode` | `===` | `==`, `hash` | `==`, the language's | `Eq`, `Hash` |
 
 ## A pointer's text
 
 | Question | Java | TypeScript | Python, proposed | Go, proposed | Rust, proposed |
 | -------- | ---- | ---------- | --- | --- | --- |
-| A read that raises a refusal | `JsonPointer.parse(text)` | `parseJsonPointer(text)` | `JsonPointer.parse(text)` | `Parse(text)`, and an `error` | `JsonPointer::parse(text)`, a `Result`, and `FromStr` |
+| A read that raises a refusal | `JsonPointer.parse(text)` | `parseJsonPointer(text)` | `JsonPointer.parse(text)` | `Parse(text)`, a `jsontext.Pointer` and an `error` | `JsonPointer::parse(text)`, a `Result`, and `FromStr` |
 | A read that answers nothing where it refuses | `JsonPointer.tryParse(text)`, an `Optional<JsonPointer>` | `tryParseJsonPointer(text)`, `undefined` where it refuses | `JsonPointer.try_parse(text)`, which answers `None` | | `.ok()` of the `Result`, the language's |
 | A read that answers whether | `JsonPointer.isValid(text)` | `isValidJsonPointer(text)` | `JsonPointer.is_valid(text)` | `Valid(text)` | `JsonPointer::is_valid(text)` |
 | A read of its UTF-8 octets | `parse(byte[], from, to)`, `tryParse`, `isValid` | the same three functions, given a `Uint8Array` | | `Parse(string(octets))`: a `string` holds any octets | `parse(octets)`, the same read |
@@ -39,20 +39,20 @@ a value, so no port judges a value by them.
 | A read folded over the tokens, with no pointer made | the same `parse`: a `JsonPointerValue` is handed each token | | | | |
 | Those two functions bound once | `reader(value, refusal)`, a `JsonPointerReader`: `read` | | | | |
 | The refusal function that raises as `parse` does | `JsonPointerRefusal.throwing()` | | | | |
-| The text written | `pointer.text()`, `pointer.toString()`, `writeText(StringBuilder)` | the value itself | `str(pointer)` | `pointer.String()` | `pointer.as_str()`, and `Display` |
+| The text written | `pointer.text()`, `pointer.toString()`, `writeText(StringBuilder)` | the value itself | `str(pointer)` | `string(pointer)`, the language's | `pointer.as_str()`, and `Display` |
 | The text's UTF-8 octets written, and their count | `writeText(byte[], offset)`, `textOctets()` | | | | `pointer.as_str().as_bytes()`, the language's |
 
 ## A URI fragment identifier
 
 | Question | Java | TypeScript | Python, proposed | Go, proposed | Rust, proposed |
 | -------- | ---- | ---------- | --- | --- | --- |
-| A read that raises a refusal | `JsonPointer.parseFragment(text)` | `parseJsonPointerFragment(text)` | `JsonPointer.parse_fragment(text)` | `ParseFragment(text)`, and an `error` | `JsonPointer::parse_fragment(text)`, a `Result` |
+| A read that raises a refusal | `JsonPointer.parseFragment(text)` | `parseJsonPointerFragment(text)` | `JsonPointer.parse_fragment(text)` | `ParseFragment(text)`, a `jsontext.Pointer` and an `error` | `JsonPointer::parse_fragment(text)`, a `Result` |
 | A read that answers nothing where it refuses | `JsonPointer.tryParseFragment(text)` | `tryParseJsonPointerFragment(text)` | `JsonPointer.try_parse_fragment(text)` | | `.ok()` of the `Result`, the language's |
 | A read that answers whether | `JsonPointer.isValidFragment(text)` | `isValidJsonPointerFragment(text)` | `JsonPointer.is_valid_fragment(text)` | `ValidFragment(text)` | `JsonPointer::is_valid_fragment(text)` |
 | A read of its ASCII octets | `parseFragment(byte[], from, to)`, `tryParseFragment`, `isValidFragment` | the same three functions, given a `Uint8Array` | | `ParseFragment(string(octets))`: a `string` holds any octets | `parse_fragment(octets)`, the same read |
 | A read of a range of a larger text | `parseFragment(text, from, to)`, `tryParseFragment`, `isValidFragment` | | `pos` and `endpos` of every read, as the standard library's `re` takes them; an index counts from the whole text's start | a slice of the text, whose start an index counts from | a slice of the text, whose start an index counts from, or a slice of its bytes |
 | Why and where a text is refused, without raising | `parseFragment(text, start, value, refusal)`, `fragmentReader(value, refusal)` | `jsonPointerFragmentRefusal(text)`, the reason and the index, or `undefined` | | the `error` of every read | the `Err` of every read |
-| The fragment written | `pointer.fragment()` | `jsonPointerFragment(pointer)` | `pointer.fragment()` | `pointer.Fragment()` | `pointer.to_fragment()`, a `String` |
+| The fragment written | `pointer.fragment()` | `jsonPointerFragment(pointer)` | `pointer.fragment()` | `Fragment(pointer)`, and an `error` | `pointer.to_fragment()`, a `String` |
 | The fragment's octets written, and their count | `writeFragment(byte[], offset)`, `fragmentOctets()` | | | | |
 
 A count of octets past an `int` is refused in the Java with `ArithmeticException`, by
@@ -90,7 +90,7 @@ and 8,192 for a fragment. A parser made with options holds another.
 | The five reasons | `CHARACTER`, `PERCENT`, `ENCODING`, `START`, `ESCAPE` | the same, as strings | the same, as strings | `ReasonCharacter`, `ReasonPercent`, `ReasonEncoding`, `ReasonStart`, `ReasonEscape`, whose text is the suite's | `Character`, `Percent`, `Encoding`, `Start`, `Escape` |
 | A text of a length the options refuse | `JsonPointerConstraintException`, an `IllegalArgumentException` | `JsonPointerConstraintError`, a `RangeError` | `JsonPointerConstraintError` | `*ConstraintError` | `JsonPointerError::Constraint` |
 | Which option | `exception.constraint()`: `MIN_LENGTH`, `MAX_LENGTH` | `error.constraint`, the same, as strings | `error.constraint`, the same, as strings, whose type is `Constraint` | `Constraint`, whose text is the field's name: `MinLength` or `MaxLength` | `constraint`, a `Constraint`: `MinLength` or `MaxLength` |
-| A token to write that holds a lone surrogate is refused | `IllegalArgumentException`, from `of` and `child` | `RangeError`, from `jsonPointerFromTokens` and `jsonPointerChild` | `ValueError`, from `JsonPointer` and `child` | an `error`, from `FromTokens` and `Child`, of a token that is no UTF-8 | none: a `str` is UTF-8 and holds no lone surrogate |
+| A token to write that holds a lone surrogate is refused | `IllegalArgumentException`, from `of` and `child` | `RangeError`, from `jsonPointerFromTokens` and `jsonPointerChild` | `ValueError`, from `JsonPointer` and `child` | `*TokenError`, from `FromTokens` and `Child`, of a token that is no UTF-8 | none: a `str` is UTF-8 and holds no lone surrogate |
 
 An index counts each port's own unit: UTF-16 units of a string and octets of an array, in the Java
 and the TypeScript. A reader converts it to the cases' code points.
@@ -99,8 +99,9 @@ Either refusal of a text is a `JsonPointerError`, a `ValueError`, in the Python 
 
 ## What is proposed
 
-The types are decided: a text is each language's own, and a pointer is a small type of the
-library's. The rest is proposed.
+The types are decided: a text is each language's own, and a pointer is the standard library's
+`jsontext.Pointer` in Go, which starts the port at Go 1.27, and a small type of the library's in
+Python and in Rust, whose standard libraries have none. The rest is proposed.
 
 **A pointer has exactly one text, so the type may hold the text alone.** Two are equal where their
 texts are, which makes one a key of a map with no more work, and the empty text is the pointer of no
@@ -112,7 +113,7 @@ that has no options and no lone surrogate, 2,321 of a pointer or a fragment, wit
 
 | Question | Python | Go | Rust |
 | --- | --- | --- | --- |
-| A type for a pointer | none | `jsontext.Pointer`, from Go 1.27: see below | none |
+| A type for a pointer | none | `jsontext.Pointer`, from Go 1.27, whose methods are right: see below | none |
 | The tokens of a text already judged | `text.split("/")[1:]`, then `~1` replaced and then `~0` | `strings.Split` and the same two, in that order | `split('/')` and the same two, in that order |
 | The index of `ENCODING` in octets | right: `UnicodeDecodeError.start` | right: the first octet where `utf8.DecodeRuneInString` gives `RuneError` of width 1 | right: `Utf8Error::valid_up_to` |
 | Reading a fragment | no: `unquote` takes any character, and a `%` without two digits | no: `url.PathUnescape` takes any character | none |
@@ -139,20 +140,48 @@ that has no options and no lone surrogate, 2,321 of a pointer or a fragment, wit
   its octets. The port asks the cases of `octets`, and declares that it lacks `lone_surrogates` and
   `ENCODING`.
 - A token is a `string` too, so `FromTokens` and `Child` can be given what is no UTF-8. They refuse
-  it, for `ENCODING` and with no index. `AppendToken` of `jsontext.Pointer` writes U+FFFD in its
-  place, which is another pointer.
+  it, for `ENCODING`, with a `*TokenError`: it says which token and has no index of a text.
 - An option is a `*int`, unset where it is `nil`, since a `max_length` of 0 is one that a caller
-  sets. Go 1.26 writes one as `new(64)`.
+  sets. Go writes one as `new(64)`.
 - The package is `jsonpointer`, in the module `github.com/ltr8-io/ltr8-jsonpointer-go`.
 
-**Go 1.27 has a type for a pointer**, `Pointer` of `encoding/json/jsontext`, a `string` by another
-name. It holds every pointer exactly. Its `IsValid` gives the suite's verdict of each of the 1,104
-texts of a pointer but five, which are past the length limit, and its tokens, its parent and its
-writing are right for all 449 accepted. It gives no reason and no index, it reads no fragment, and a
-value of it may hold any text, since a conversion judges none. `Pointer` is proposed as a type of
-the library's, as is decided, so that the port runs on Go 1.26 and a value of it is always a
-pointer. `jsontext.Pointer(pointer.String())` is the other, and no method is needed for it.
+**A pointer in Go is `jsontext.Pointer`**, of `encoding/json/jsontext`, a `string` by another name,
+which holds every pointer exactly. The port defines no type for one, and adds as functions what the
+type lacks.
 
+What the type does rightly is the host's, and the port does not write it again. `Tokens`,
+`LastToken`, `Parent` and `Contains` were right for each of the 1,379 lists of tokens that the suite
+accepts or writes and a Go `string` holds, and `==` is equality. `IsValid` gave the suite's verdict
+of 947 texts of a pointer but five, which are past the length limit. It gives no reason and no
+index.
+
+What the port adds is the rest:
+
+- `Parse` and `Valid`, which hold the length and say why and where.
+- The fragment, read and written.
+- The questions of a token: `IsArrayIndex`, `ArrayIndex` and `IsAfterLast`.
+- `FromTokens` and `Child`, the making of a pointer from tokens. `AppendToken` writes U+FFFD for
+  octets that are no UTF-8, which makes another pointer in silence. It wrote every token of UTF-8
+  rightly.
+
+**A `jsontext.Pointer` may be no pointer**, since a conversion judges nothing, and neither does
+`encoding/json` when it reads one: `jsontext.Pointer("abc")` is a value. The port's answers are
+these, and its own tests hold them, since no case states one:
+
+| Asked of a value that is no pointer | Answer |
+| --- | --- |
+| `Parse`, `ParseFragment`, `FromTokens` | none is given a pointer, and what each answers with no `error` is always one |
+| `Child(pointer, token)` | refused with the `*ParseError` of the pointer's text, its reason and its index; the pointer is judged before the token |
+| `Fragment(pointer)` | refused with the same `*ParseError` |
+| `Parse(string(pointer))`, `Valid(string(pointer))` | what they answer of any text: this is how a caller judges a value, and the host's `IsValid` judges one longer than the default |
+| `IsArrayIndex`, `ArrayIndex`, `IsAfterLast` | each is given a token and not a pointer, and refuses nothing |
+
+`Child` and `Fragment` judge the form alone. They hold no length, as no writer does: a pointer
+longer than the default is written in full.
+
+The host's methods refuse nothing, and the port's documentation says so. `Tokens` of `abc` is the
+one token `abc`, and of `/~2` the one token `~2`. `AppendToken` of `abc` gives another value that is
+no pointer. A value from a conversion or from `encoding/json` is judged before they are asked.
 **The Rust.**
 
 - A text is anything that gives its bytes, a `str` or bytes that may be no UTF-8, and an index
