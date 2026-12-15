@@ -12,8 +12,8 @@ alike. This repository is the project's hub, and holds what the ports share and 
 the issues, the conformance suite and the versions, for every language. The documentation of the
 ltr8 libraries is published at https://ltr8.io.
 
-A text longer than the default is refused before it is read: 1,024 octets of UTF-8 for a pointer,
-and 8,192 for a fragment. The limits are the library's and no standard's. A caller raises them, to
+A text longer than the default is refused before it is read: 1,024 code points for a pointer, and
+8,192 for a fragment. The limits are the library's and no standard's. A caller raises them, to
 8,192 and 65,536 at most: [`docs/surface.md`](docs/surface.md) names the option. A longer text takes
 a parser of one's own. Making and writing a pointer are not limited.
 
