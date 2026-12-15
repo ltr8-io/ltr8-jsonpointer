@@ -225,7 +225,7 @@ pointer to another member. So `Parse` is given the text itself where the caller 
   counts bytes. One read serves both. The port asks the cases of `octets`.
 - A read of a `str` never refuses it for `Encoding`, since a `str` is UTF-8. A read of bytes does,
   and so does a read of a fragment, whose percent-encoded octets may be no UTF-8. The port judges
-  them by its own table, which agrees with the host's.
+  them through ltr8-unicode-units, which agrees with the host's.
 - A token is a `str` too. So the making of a pointer refuses nothing, and the port declares that it
   lacks `lone_surrogates` and the writer's `ENCODING`.
 - A `JsonPointer` is made by a read or of tokens, and its field is private, so none holds a text
@@ -237,4 +237,4 @@ pointer to another member. So `Parse` is given the text itself where the caller 
   Two parsers are equal where they read the same kind of text and were made of the same options. One
   given the default as its `max_length` admits what one with none admits, and is not equal to it.
 - The names are imported from `ltr8_jsonpointer`, of the crate `ltr8-jsonpointer`, which needs
-  `alloc` and not the standard library, and has no dependency.
+  `alloc` and not the standard library. Its one dependency, ltr8-unicode-units, needs `alloc` too.
