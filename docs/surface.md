@@ -177,7 +177,7 @@ Python 3.11 and 3.15, Go 1.27.5 and Rust 1.100.
 - **A fragment is judged as it was written, and not as `net/url` writes it again.** `url.Parse`
   takes the `/^` that `ParseFragment` refuses, and `EscapedFragment` then writes `/%5E`, which is
   read. The text to judge is `RawFragment`, or `EscapedFragment()` where that is empty.
-- The package is `jsonpointer`, in the module `github.com/ltr8-io/ltr8-jsonpointer-go`.
+- The package is `jsonpointer`, in the module `ltr8.io/jsonpointer`.
 
 **A pointer in Go is `jsontext.Pointer`**, of `encoding/json/jsontext`, a `string` by another name,
 which holds every pointer exactly. The port defines no type for one, and adds as functions what the

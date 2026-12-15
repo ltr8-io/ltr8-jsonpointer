@@ -27,7 +27,7 @@ The project is being set up. Every port holds a first implementation, and nothin
 | Java       | [ltr8-jsonpointer-java](https://github.com/ltr8-io/ltr8-jsonpointer-java)             | `io.ltr8:ltr8-jsonpointer`               | nothing       | Java 21                       |
 | TypeScript | [ltr8-jsonpointer-typescript](https://github.com/ltr8-io/ltr8-jsonpointer-typescript) | `@ltr8/jsonpointer`                      | nothing       | Node 24, or a current browser |
 | Python     | [ltr8-jsonpointer-python](https://github.com/ltr8-io/ltr8-jsonpointer-python)         | `ltr8-jsonpointer`                       | nothing       | Python 3.11                   |
-| Go         | [ltr8-jsonpointer-go](https://github.com/ltr8-io/ltr8-jsonpointer-go)                 | `github.com/ltr8-io/ltr8-jsonpointer-go` | nothing       | Go 1.27                       |
+| Go         | [ltr8-jsonpointer-go](https://github.com/ltr8-io/ltr8-jsonpointer-go)                 | `ltr8.io/jsonpointer` | nothing       | Go 1.27                       |
 | Rust       | [ltr8-jsonpointer-rust](https://github.com/ltr8-io/ltr8-jsonpointer-rust)             | `ltr8-jsonpointer`                       | nothing       | Rust 1.85                     |
 
 This table is the record of what is released, and is changed with each release. Each port's
