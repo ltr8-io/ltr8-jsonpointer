@@ -970,14 +970,13 @@ def plain(n: int) -> str:
 
 
 def wide(n: int, character: str) -> str:
-    """A pointer of ``n`` octets, all of ``character`` but a ``/`` and what makes up the number."""
-    size = len(character.encode("utf-8"))
-    return "/" + "a" * ((n - 1) % size) + character * ((n - 1) // size)
+    """A pointer of ``n`` code points, all of ``character`` but a ``/``."""
+    return "/" + character * (n - 1)
 
 
 def wide_end(n: int, character: str) -> str:
-    """A pointer of ``n`` octets, the last eight characters ``character``."""
-    return plain(n - 8 * len(character.encode("utf-8"))) + character * 8
+    """A pointer of ``n`` code points, the last eight characters ``character``."""
+    return plain(n - 8) + character * 8
 
 
 def choice_length_limit(w: Writer) -> None:
@@ -1027,8 +1026,8 @@ def choice_length_limit(w: Writer) -> None:
                 add("malformed", fmt, text)
             # A lone surrogate is a code point, and counts one.
             for lone in (0xD800, 0xDC00):
-                add("lone-surrogate", fmt, [*map(ord, plain(count - 3)), lone])
-        for lones, options in [(4, None), (3, {"min_length": 10}), (3, {"min_length": 11})]:
+                add("lone-surrogate", fmt, [*map(ord, plain(count - 1)), lone])
+        for lones, options in [(12, None), (9, {"min_length": 10}), (9, {"min_length": 11})]:
             add("lone-surrogate", fmt, [SLASH, *[0xDC00] * lones], options or {"max_length": 12})
         for count in (n, n + 1):
             bad = plain(count - 1).encode() + b"\xff"
@@ -1049,33 +1048,18 @@ def choice_length_limit(w: Writer) -> None:
         for count in (n, n + 1):
             octets(plain(count - 1).encode() + b"\xbf")
             octets(b"/" + b"\xbf" * (count - 1))
-            octets(plain(count - 101).encode() + e_acute * 50 + b"\xbf")
+            octets(plain(count - 51).encode() + e_acute * 50 + b"\xbf")
         for count in (11, 12, 13):
-            for text in [plain(count - 1).encode() + b"\xbf", plain(count - 3).encode() + e_acute + b"\xbf",
+            for text in [plain(count - 1).encode() + b"\xbf", plain(count - 2).encode() + e_acute + b"\xbf",
                          b"\xbf" * count]:  # fmt: skip
                 octets(text, {"min_length": 12, "max_length": 12})
 
-        # At the limit and past it in code points, beyond ASCII: a character of every width, a lone
-        # surrogate, and characters cut short, each one maximal subpart.
+        # Characters cut short, each one maximal subpart of two or three octets and so one code
+        # point, at the limit and past it.
         for count in (n, n + 1):
-            for c in WIDE:
-                add("default", fmt, "/" + c * (count - 1))
-            for lone in (0xD800, 0xDC00):
-                add("lone-surrogate", fmt, [*map(ord, plain(count - 1)), lone])
             octets(plain(count - 1).encode() + b"\xe2\x82")
             octets(b"/" + b"\xf0\x9f\x98" * (count - 1))
-        for count in (greatest, greatest + 1):
-            for c in WIDE:
-                add("upper-bound", fmt, plain(count - 8) + c * 8, {"max_length": greatest})
         for count in (11, 12, 13):
-            for c in WIDE:
-                add("set", fmt, "/" + c * (count - 1), {"min_length": 12, "max_length": 12})
-            add(
-                "lone-surrogate",
-                fmt,
-                [SLASH, *[0xDC00] * (count - 1)],
-                {"min_length": 12, "max_length": 12},
-            )
             octets(b"/" + b"\xe2\x82" * (count - 1), {"min_length": 12, "max_length": 12})
 
     encoded = "/" + "%41" * 2730 + "a"
@@ -1085,7 +1069,7 @@ def choice_length_limit(w: Writer) -> None:
         add("as-written", "fragment", text, {"min_length": 13})
     # Each octet that begins a character is counted, with those that follow it, as one code point.
     every = "/" + "".join(lead_characters())
-    for n in (len(every.encode()), len(every.encode()) - 1, len(every), len(every) - 1):
+    for n in (len(every), len(every) - 1):
         add("lead", "pointer", every, {"max_length": n})
 
 
