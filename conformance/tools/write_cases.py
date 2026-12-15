@@ -159,11 +159,40 @@ def scan_fragment(units: list[int]):
     return pointer_layer(decoded)
 
 
-def scan_length(fmt: str, options: dict, octets: int) -> str | None:
-    """The option a text of as many octets of UTF-8 breaks."""
-    if octets < options.get("min_length", 0):
+def code_point_length(octets: bytes) -> int:
+    """The code points octets decode to: each well-formed character one, and each maximal subpart
+    of an ill-formed sequence one, the one U+FFFD the Unicode Standard's section 3.9 puts in its
+    place, by Table 3-7."""
+    count = 0
+    k = 0
+    while k < len(octets):
+        lead = octets[k]
+        k += 1
+        count += 1
+        if 0xC2 <= lead <= 0xDF:
+            ranges = [(0x80, 0xBF)]
+        elif 0xE0 <= lead <= 0xEF:
+            ranges = [
+                (0xA0 if lead == 0xE0 else 0x80, 0x9F if lead == 0xED else 0xBF),
+                (0x80, 0xBF),
+            ]
+        elif 0xF0 <= lead <= 0xF4:
+            second = (0x90 if lead == 0xF0 else 0x80, 0x8F if lead == 0xF4 else 0xBF)
+            ranges = [second, (0x80, 0xBF), (0x80, 0xBF)]
+        else:
+            ranges = []
+        for low, high in ranges:
+            if k == len(octets) or not low <= octets[k] <= high:
+                break
+            k += 1
+    return count
+
+
+def scan_length(fmt: str, options: dict, points: int) -> str | None:
+    """The option a text of as many code points breaks."""
+    if points < options.get("min_length", 0):
         return "min_length"
-    return "max_length" if octets > options.get("max_length", LIMITS[fmt][0]) else None
+    return "max_length" if points > options.get("max_length", LIMITS[fmt][0]) else None
 
 
 def builds(fmt: str, options: dict) -> bool:
@@ -342,10 +371,12 @@ class Writer:
             case["options"] = options
         broken = None
         if fmt in LIMITS:
-            counted = len(units) if octets is not None else sum(len(encode_utf8(c)) for c in units)
-            encoded = octets if octets is not None else as_text.encode("utf-8", "surrogatepass")
-            if counted != len(encoded):
-                raise SystemExit(f"{fmt}: {counted} octets counted, and {len(encoded)} encoded")
+            counted = code_point_length(octets) if octets is not None else len(units)
+            decoded = octets.decode("utf-8", "replace") if octets is not None else as_text
+            if counted != len(decoded):
+                raise SystemExit(
+                    f"{fmt}: {counted} code points counted, and {len(decoded)} decoded"
+                )
             broken = scan_length(fmt, options or {}, counted)
         if octets is not None:
             case["octets"] = octets.hex()
@@ -939,14 +970,13 @@ def plain(n: int) -> str:
 
 
 def wide(n: int, character: str) -> str:
-    """A pointer of ``n`` octets, all of ``character`` but a ``/`` and what makes up the number."""
-    size = len(character.encode("utf-8"))
-    return "/" + "a" * ((n - 1) % size) + character * ((n - 1) // size)
+    """A pointer of ``n`` code points, all of ``character`` but a ``/``."""
+    return "/" + character * (n - 1)
 
 
 def wide_end(n: int, character: str) -> str:
-    """A pointer of ``n`` octets, the last eight characters ``character``."""
-    return plain(n - 8 * len(character.encode("utf-8"))) + character * 8
+    """A pointer of ``n`` code points, the last eight characters ``character``."""
+    return plain(n - 8) + character * 8
 
 
 def choice_length_limit(w: Writer) -> None:
@@ -955,7 +985,8 @@ def choice_length_limit(w: Writer) -> None:
         family,
         "Texts at the length limit and past it, by default, set lower, set higher and to its upper"
         " bound, and below and at a least length, well formed and not, in ASCII and beyond it, a"
-        " length being the octets of UTF-8; and options that admit nothing.",
+        " length being the code points, of octets each maximal subpart of an ill-formed sequence"
+        " one; and options that admit nothing.",
     )
 
     def add(group: str, fmt: str, text, options: dict | None = None) -> None:
@@ -993,10 +1024,10 @@ def choice_length_limit(w: Writer) -> None:
         for count in (n, n + 1):
             for text in ["a" * count, plain(count - 1) + "~", plain(count - 1) + "\0"]:
                 add("malformed", fmt, text)
-            # A lone surrogate counts three.
+            # A lone surrogate is a code point, and counts one.
             for lone in (0xD800, 0xDC00):
-                add("lone-surrogate", fmt, [*map(ord, plain(count - 3)), lone])
-        for lones, options in [(4, None), (3, {"min_length": 10}), (3, {"min_length": 11})]:
+                add("lone-surrogate", fmt, [*map(ord, plain(count - 1)), lone])
+        for lones, options in [(12, None), (9, {"min_length": 10}), (9, {"min_length": 11})]:
             add("lone-surrogate", fmt, [SLASH, *[0xDC00] * lones], options or {"max_length": 12})
         for count in (n, n + 1):
             bad = plain(count - 1).encode() + b"\xff"
@@ -1011,25 +1042,34 @@ def choice_length_limit(w: Writer) -> None:
         def octets(text: bytes, options: dict | None = None, fmt: str = fmt) -> None:
             w.read(cases, family, f"{fmt}.octets", fmt, octets=text, options=options)
 
-        # Octets that are no UTF-8, each of them one, whether or not it begins a character.
+        # Octets that are no UTF-8, each a maximal subpart and so one, whether or not it begins a
+        # character.
         e_acute = "\u00e9".encode()
         for count in (n, n + 1):
             octets(plain(count - 1).encode() + b"\xbf")
             octets(b"/" + b"\xbf" * (count - 1))
-            octets(plain(count - 101).encode() + e_acute * 50 + b"\xbf")
+            octets(plain(count - 51).encode() + e_acute * 50 + b"\xbf")
         for count in (11, 12, 13):
-            for text in [plain(count - 1).encode() + b"\xbf", plain(count - 3).encode() + e_acute + b"\xbf",
+            for text in [plain(count - 1).encode() + b"\xbf", plain(count - 2).encode() + e_acute + b"\xbf",
                          b"\xbf" * count]:  # fmt: skip
                 octets(text, {"min_length": 12, "max_length": 12})
+
+        # Characters cut short, each one maximal subpart of two or three octets and so one code
+        # point, at the limit and past it.
+        for count in (n, n + 1):
+            octets(plain(count - 1).encode() + b"\xe2\x82")
+            octets(b"/" + b"\xf0\x9f\x98" * (count - 1))
+        for count in (11, 12, 13):
+            octets(b"/" + b"\xe2\x82" * (count - 1), {"min_length": 12, "max_length": 12})
 
     encoded = "/" + "%41" * 2730 + "a"
     for text in [encoded, encoded + "a", "/" + "%C3%A9" * 1366]:
         add("as-written", "fragment", text)
     for text in ["/%41%41%C3%A9", "/%41%41%C3%A9a", "/%41%41%80", "/%41 "]:
         add("as-written", "fragment", text, {"min_length": 13})
-    # Each octet that begins a character is counted, with those that follow it.
+    # Each octet that begins a character is counted, with those that follow it, as one code point.
     every = "/" + "".join(lead_characters())
-    for n in (len(every.encode()), len(every.encode()) - 1):
+    for n in (len(every), len(every) - 1):
         add("lead", "pointer", every, {"max_length": n})
 
 

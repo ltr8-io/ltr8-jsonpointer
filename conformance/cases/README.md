@@ -163,9 +163,11 @@ unless this README says otherwise for the format. Most texts are ASCII, where ev
 length an option states of the value counts the value's own unit, which this README names for the
 option.
 
-A length an option states of the text is the number of octets of its UTF-8, in every port. A lone
-surrogate, which has no UTF-8, counts three, and a surrogate pair four. Where the input is `octets`,
-the length is their number.
+A length an option states of the text is the number of its code points, in every port: a
+supplementary character counts one, and so does a lone surrogate. Where the input is `octets`, the
+length is the code points they decode to, each well-formed character one and each maximal subpart of
+an ill-formed sequence one, the one U+FFFD the Unicode Standard's section 3.9 puts in its place: `E2
+82`, a character cut short, is one, and `80 80` two.
 
 ## Judging a case
 
@@ -379,9 +381,9 @@ character is read. A case states them in its `options`, and each is an integer.
 | `max_length`, of a `pointer` | a text of at most this length, 0 to 8,192 | 1,024 |
 | `max_length`, of a `fragment` | a text of at most this length, 0 to 65,536 | 8,192 |
 
-The length is the octets of the text's UTF-8 (Indexes and lengths), as the text is written: `~0`
-counts two, and in a fragment `%C3%A9` counts six. So 341 characters of three octets after a `/` are
-a pointer of 1,024 and are read by default, and 342 are refused. A read of a range holds the range's
+The length is the text's code points (Indexes and lengths), as the text is written: `~0` counts
+two, and in a fragment `%C3%A9` counts six. So 1,023 characters of any width after a `/` are a
+pointer of 1,024 and are read by default, and 1,024 are refused. A read of a range holds the range's
 length.
 
 A text of a length they refuse is refused for that, whatever else is wrong with it, naming the
@@ -476,7 +478,7 @@ points, 3 in UTF-16 units and 5 in octets, and the cases hold such texts.
 
 | Capability | Cases | A port lacks it where |
 |---|---:|---|
-| `octets` | 508 | it reads no octets |
+| `octets` | 522 | it reads no octets |
 | `lone_surrogates` | 122 | its string cannot hold a lone surrogate, or is octets |
 | `ENCODING` | 16 | its token cannot hold a lone surrogate, so it has no value to refuse |
 
@@ -499,7 +501,7 @@ the `choice-` family of each holds the rest.
 | [`beyond-ascii`](beyond-ascii.json) | 508 | Characters beyond ASCII and beyond the Basic Multilingual Plane in a pointer, raw and percent-encoded in a fragment, and as an array index; the first and the last character that each leading octet of UTF-8 begins | sections 3, 4 and 6; RFC 3986 section 3.5 |
 | [`choice-array-index-bound`](choice-array-index-bound.json) | 16 | Array indexes at and beyond 2^53 - 1 | this README, The array index |
 | [`choice-fragment-input`](choice-fragment-input.json) | 16 | Section 6's fragments with their `#`, and whole URIs, refused at the `#` or before | this README, The fragment |
-| [`choice-length-limit`](choice-length-limit.json) | 171 | Texts at the length limit and past it, by default, set lower, set higher and to its upper bound, and below and at a least length, in ASCII and beyond it, well formed and not, and octets that are no UTF-8; options that admit nothing; a text written past the limit | this README, The length of a text |
+| [`choice-length-limit`](choice-length-limit.json) | 185 | Texts at the length limit and past it in code points, by default, set lower, set higher and to its upper bound, and below and at a least length, in ASCII and beyond it, well formed and not, a lone surrogate one, and octets that are no UTF-8, a maximal subpart one; options that admit nothing; a text written past the limit | this README, The length of a text |
 | [`choice-lone-surrogates`](choice-lone-surrogates.json) | 60 | A lone surrogate in each place of a pointer's text, alone and with other faults, and in a token to write | this README, The text and The value |
 | [`escapes`](escapes.json) | 156 | Every token of up to three of `~`, `0`, `1`, `/` and `a` | sections 3 and 4 |
 | [`first-fault`](first-fault.json) | 176 | Texts, octets and fragments with two faults, in each order of the layers | this README, The layers |
@@ -514,7 +516,7 @@ the `choice-` family of each holds the rest.
 | [`rfc-examples`](rfc-examples.json) | 50 | Section 5's and section 6's tables, read and written, and section 4's `~01` | sections 4, 5 and 6 |
 | [`sampled`](sampled.json) | 300 | Pointers and fragments of random tokens, and each with one character changed, removed or added | as each case's |
 | [`writes`](writes.json) | 322 | Tokens written as a pointer and as a fragment: every ASCII character, escapes, empty tokens, characters beyond ASCII | sections 3 and 6; RFC 3986 section 2.1 |
-| Total | 3,889 | | |
+| Total | 3,903 | | |
 
 Every verdict, every value and every text written in the suite is computed twice: by
 `../tools/write_cases.py`'s own scan, written from this README with its own UTF-8 decoder, and by

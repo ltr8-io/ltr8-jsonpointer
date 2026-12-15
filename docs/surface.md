@@ -59,8 +59,9 @@ throws `IndexOutOfBoundsException`, however many they are, and writes nothing.
 
 ## The length of a text
 
-Every read above holds its text to the default maximum length, 1,024 octets of UTF-8 for a pointer
-and 8,192 for a fragment. A parser made with options holds another.
+Every read above holds its text to the default maximum length, 1,024 code points for a pointer and
+8,192 for a fragment. A parser made with options holds another. Of octets, the length is the code
+points they decode to, each maximal subpart of an ill-formed sequence one.
 
 | Question | Java | TypeScript | Python | Go | Rust |
 | -------- | ---- | ---------- | --- | --- | --- |
@@ -143,9 +144,8 @@ Python 3.11 and 3.15, Go 1.27.5 and Rust 1.100.
 - A `JsonPointer` holds the text alone, and decodes its tokens each time they are asked for. It does
   not change, it pickles, and it has no `len`. So the pointer of no token is true, and `try_parse`
   is compared with `None`.
-- The length of a text is the octets of its UTF-8, a lone surrogate three. A text of more characters
-  than the limit is past it, and one of ASCII is as many octets as characters. Another is encoded to
-  be counted, unless four octets a character are within the limit.
+- The length of a text is its code points, a lone surrogate one: the part's `endpos - pos`, with
+  nothing read.
 - **A read of a fragment that holds an escape takes memory**, up to ten times its octets. The
   dearest is one of `=` signs, of which 65,536 octets take 656 KB. A fragment with no escape, or a
   pointer of ASCII, takes next to none beyond the text it answers.

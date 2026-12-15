@@ -27,8 +27,8 @@ is answered here for every port.
    it is the pointer of no token.
 4. **What a text is**, and what an index counts: characters, code units or octets. A character
    beyond ASCII may stand before a refusal in a pointer, so the units part, and the port's reader
-   converts its own to the cases'. An option's length is octets of UTF-8 in every port, whatever an
-   index counts.
+   converts its own to the cases'. An option's length is code points in every port, whatever an
+   index counts, and of octets each maximal subpart of an ill-formed sequence is one.
 5. **The names**, in the language's idiom, as a column of [`surface.md`](surface.md). The
    questions are fixed; a method, a function, a builder or a record is the language's choice. A port
    need not have an entry point for every row, and an empty cell says that it has none. A column
