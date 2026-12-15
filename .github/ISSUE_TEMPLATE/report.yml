@@ -20,7 +20,7 @@ body:
         - Java (io.ltr8:ltr8-jsonpointer)
         - TypeScript (@ltr8/jsonpointer)
         - Python (ltr8-jsonpointer on PyPI)
-        - Go (github.com/ltr8-io/ltr8-jsonpointer-go)
+        - Go (ltr8.io/jsonpointer)
         - Rust (ltr8-jsonpointer on crates.io)
     validations:
       required: true

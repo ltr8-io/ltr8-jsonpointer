@@ -32,7 +32,7 @@ history and release steps. Its issues are here.
 | Java       | `../ltr8-jsonpointer-java`       | `ltr8-io/ltr8-jsonpointer-java`       | `io.ltr8:ltr8-jsonpointer`, Maven Central             |
 | TypeScript | `../ltr8-jsonpointer-typescript` | `ltr8-io/ltr8-jsonpointer-typescript` | `@ltr8/jsonpointer`, npm                              |
 | Python     | `../ltr8-jsonpointer-python`     | `ltr8-io/ltr8-jsonpointer-python`     | `ltr8-jsonpointer`, PyPI                              |
-| Go         | `../ltr8-jsonpointer-go`         | `ltr8-io/ltr8-jsonpointer-go`         | `github.com/ltr8-io/ltr8-jsonpointer-go`, a Go module |
+| Go         | `../ltr8-jsonpointer-go`         | `ltr8-io/ltr8-jsonpointer-go`         | `ltr8.io/jsonpointer`, a Go module |
 | Rust       | `../ltr8-jsonpointer-rust`       | `ltr8-io/ltr8-jsonpointer-rust`       | `ltr8-jsonpointer`, crates.io                         |
 
 A new port's directory is `../ltr8-jsonpointer-<language>` and its repository
