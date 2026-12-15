@@ -69,7 +69,9 @@ None.
   the larger text in memory. The Java and the Python hold the caller's string where they read the
   whole of one, and copy a part, so they keep no larger text. The Rust copies.
 - **The message of a refusal quotes the text in the Java and the TypeScript**, shortened and with
-  its controls escaped. The Python's, the Go's and the Rust's say what is wrong, and quote nothing.
+  its controls escaped. That departs from the rule of every ltr8 library, that a refusal holds
+  nothing of the text (the contract's Judging a case), until they move. The Python's, the Go's and
+  the Rust's say what is wrong, and quote nothing.
 - **Some entry points are not in every port**, and no answer of the suite needs one.
   - A read that answers nothing where it refuses: the Java, the TypeScript and the Python have one.
     The Go and the Rust answer an `error` and a `Result`.
