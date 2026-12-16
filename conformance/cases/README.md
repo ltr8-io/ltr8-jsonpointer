@@ -488,6 +488,23 @@ points, 3 in UTF-16 units and 5 in octets, and the cases hold such texts.
 | `lone_surrogates` | 122 | its string cannot hold a lone surrogate, or is octets |
 | `ENCODING` | 16 | its token cannot hold a lone surrogate, so it has no value to refuse |
 
+## The limits
+
+A limit is a refusal that no option moves, by the owner's rule of 2026-12-16
+(ltr8-io-standards `docs/limits.md`): its receiver must store the value another way, or use
+another reader. A case refused for a limit states its refusal as any other, and a reader maps
+this list onto its port's kind of refusal.
+
+No refusal of this library is a limit.
+
+`max_length` is a constraint, which a caller raises up to its ceiling. A text over a
+`max_length` at its ceiling can be moved no further.
+
+| `max_length` of | Default | Ceiling |
+|---|---:|---:|
+| `pointer` | 1,024 | 8,192 |
+| `fragment` | 8,192 | 65,536 |
+
 ## The choices
 
 Each of these is a choice this README makes, met by cases in families of the standard's answers;
