@@ -71,5 +71,9 @@ None.
 - **Some entry points are not in every port**, and no answer of the suite needs one.
   - A read that answers nothing where it refuses: the Java, the TypeScript and the Python have one.
     The Go and the Rust answer an `error` and a `Result`.
+  - Why and where a text is refused, without raising: the Java has a parser's refusal function,
+    and the TypeScript `jsonPointerRefusal` and `jsonPointerFragmentRefusal`. The Go and the Rust
+    answer the refusal as a value, the `error` and the `Err`. The Python has none: a caller catches
+    the `JsonPointerParserError` that `parse` raises.
   - A read folded over the tokens, with no pointer made, and the text and the fragment written into
     a caller's array: the Java alone has them.

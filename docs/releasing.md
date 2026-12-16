@@ -56,7 +56,7 @@ Each port by its own Releasing section, on the owner's word for that version of 
 | TypeScript | npm           | `ltr8-jsonpointer-typescript/CLAUDE.md`, Releasing |
 | Python     | PyPI          | `ltr8-jsonpointer-python/CLAUDE.md`, Releasing     |
 | Go         | none: its tag | `ltr8-jsonpointer-go/CLAUDE.md`, Releasing         |
-| Rust       | crates.io     | not written yet                                    |
+| Rust       | crates.io     | `ltr8-jsonpointer-rust/CLAUDE.md`, Releasing       |
 
 ## After
 
