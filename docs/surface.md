@@ -83,22 +83,24 @@ points they decode to, each maximal subpart of an ill-formed sequence one.
 
 | Question | Java | TypeScript | Python | Go | Rust |
 | -------- | ---- | ---------- | --- | --- | --- |
-| Text that is no pointer or fragment is refused | `JsonPointerSyntaxException`, an `IllegalArgumentException` | `JsonPointerSyntaxError`, a `SyntaxError` | `JsonPointerSyntaxError` | `*ParseError` | `JsonPointerError::Syntax` |
+| Text that is no pointer or fragment is refused | `JsonPointerSyntaxException`, an `IllegalArgumentException` | `JsonPointerSyntaxError`, a `SyntaxError` | `JsonPointerSyntaxError` | `*SyntaxError` | `JsonPointerParserError::Syntax` |
 | Why, and where | `exception.reason()`, `exception.index()` | `error.reason`, `error.index` | `error.reason`, whose type is `Reason`, and `error.index` | `Reason` and `Index` | `reason`, a `Reason`, and `index` |
 | The five reasons | `CHARACTER`, `PERCENT`, `ENCODING`, `START`, `ESCAPE` | the same, as strings | the same, as strings | `ReasonCharacter`, `ReasonPercent`, `ReasonEncoding`, `ReasonStart`, `ReasonEscape`, whose text is the suite's | `Character`, `Percent`, `Encoding`, `Start`, `Escape` |
-| A text of a length the options refuse | `JsonPointerConstraintException`, an `IllegalArgumentException` | `JsonPointerConstraintError`, a `RangeError` | `JsonPointerConstraintError` | `*ConstraintError` | `JsonPointerError::Constraint` |
-| Every refusal of a parse | `JsonPointerParserException`, sealed and abstract, an `IllegalArgumentException`: a `JsonPointerSyntaxException` or a `JsonPointerConstraintException`, and no other; a `switch` over it needs no default | | | | |
-| Which option | `exception.constraint()`: `MIN_LENGTH`, `MAX_LENGTH`; `exception.bound()`, the figure the text was held to | `error.constraint`, the same, as strings | `error.constraint`, the same, as strings, whose type is `Constraint` | `Constraint`: `ConstraintMinLength` or `ConstraintMaxLength`, whose text is the field's name: `MinLength` | `constraint`, a `Constraint`: `MinLength` or `MaxLength` |
+| A text of a length the options refuse | `JsonPointerConstraintException`, an `IllegalArgumentException` | `JsonPointerConstraintError`, a `RangeError` | `JsonPointerConstraintError` | `*ConstraintError` | `JsonPointerParserError::Constraint` |
+| Every refusal of a parse | `JsonPointerParserException`, sealed and abstract, an `IllegalArgumentException`: a `JsonPointerSyntaxException` or a `JsonPointerConstraintException`, and no other; a `switch` over it needs no default | | `JsonPointerParserError`, a `ValueError`: a `JsonPointerSyntaxError` or a `JsonPointerConstraintError`, and no other | `ParserError`, an interface that `*SyntaxError` and `*ConstraintError` alone implement, the target of `errors.As`; a type switch over it has a `default` | `JsonPointerParserError`, the enum of `Syntax` and `Constraint`, `#[non_exhaustive]`, so a `match` on it has an arm for the rest |
+| Which option | `exception.constraint()`: `MIN_LENGTH`, `MAX_LENGTH`; `exception.bound()`, the figure the text was held to | `error.constraint`, the same, as strings | `error.constraint`, the same, as strings, whose type is `Constraint`; `error.bound`, the figure a length was held to, an `int`, or `None` for every other constraint | `Constraint`: `ConstraintMinLength` or `ConstraintMaxLength`, whose text is the field's name: `MinLength`; `Bound`, the figure a length was held to, or -1 for every other constraint | `constraint`, a `Constraint`: `MinLength` or `MaxLength`; `bound`, the figure a length was held to, an `Option<usize>`, `None` for every other constraint |
 | A token to write that holds a lone surrogate is refused | `IllegalArgumentException`, from `of` and `child` | `RangeError`, from `jsonPointerFromTokens` and `jsonPointerChild` | a plain `ValueError`, from `JsonPointer` and `child`, with no reason and no index: its message says which token | `*TokenError`, from `FromTokens` and `Child`, of a token that is no UTF-8: its `Reason` is `ReasonEncoding`, and its `Token` the place of the first such token, or -1 from `Child` | none: a `str` is UTF-8 and holds no lone surrogate |
 
 An index counts each port's own unit: UTF-16 units of a string and octets of an array, in the Java
 and the TypeScript, code points in the Python, and bytes in the Go and the Rust. A reader converts
 it to the cases' code points, which the Python's is.
 
-Either refusal of a text is a `JsonPointerError`, a `ValueError`, in the Python. In the Go each is a
-type of its own, a pointer that `errors.As` finds. In the Rust the two are the members of one enum,
-`JsonPointerError`. It, `Reason` and `Constraint` are `#[non_exhaustive]`, so a `match` on one has
-an arm for the rest.
+Either refusal of a text is a `JsonPointerParserError`, a `ValueError`, in the Python. In the Go
+each is a type of its own, a pointer that `errors.As` finds, and each is a `ParserError`, an
+interface the two alone implement. In the Rust the two are the members of one enum,
+`JsonPointerParserError`. It, `Reason` and `Constraint` are `#[non_exhaustive]`, so a `match` on one
+has an arm for the rest. A later version may add a kind of refusal, as it may a reason, so a caller
+of the Python, the Go or the Rust keeps a default arm.
 
 ## What the host answers
 
@@ -136,9 +138,9 @@ Python 3.11 and 3.15, Go 1.27.5 and Rust 1.100.
   `JsonPointer(tokens=...)` is a `TypeError`.
 - `JsonPointer("abc")` would be a pointer of three tokens, since a `str` is an iterable of `str`. So
   it is a `TypeError`.
-- **A token that holds a lone surrogate is a plain `ValueError`**, and no `JsonPointerError`: no
-  text was read, so there is no reason and no index. A caller who catches `JsonPointerError` does
-  not catch it.
+- **A token that holds a lone surrogate is a plain `ValueError`**, and no `JsonPointerParserError`:
+  no text was read, so there is no reason and no index. A caller who catches
+  `JsonPointerParserError` does not catch it.
 - `pos` and `endpos` are held to the text: one below 0 is 0, and one past the end is the end,
   however large. The length judged is the part's.
 - A `JsonPointer` holds the text alone, and decodes its tokens each time they are asked for. It does
@@ -205,8 +207,8 @@ these, and its own tests hold them, since no case states one:
 | Asked of a value that is no pointer | Answer |
 | --- | --- |
 | `Parse`, `ParseFragment`, `FromTokens` | none is given a pointer, and what each answers with no `error` is always one |
-| `Child(pointer, token)` | refused with the `*ParseError` of the pointer's text, its reason and its index; the pointer is judged before the token |
-| `Fragment(pointer)` | refused with the same `*ParseError` |
+| `Child(pointer, token)` | refused with the `*SyntaxError` of the pointer's text, its reason and its index; the pointer is judged before the token |
+| `Fragment(pointer)` | refused with the same `*SyntaxError` |
 | `Parse(string(pointer))`, `Valid(string(pointer))` | what they answer of any text: this is how a caller judges a value, and the host's `IsValid` judges one longer than the default |
 | `IsArrayIndex`, `ArrayIndex`, `IsAfterLast` | each is given a token and not a pointer, and refuses nothing |
 
