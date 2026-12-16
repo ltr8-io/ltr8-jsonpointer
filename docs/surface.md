@@ -188,7 +188,7 @@ type lacks.
 What the type does rightly is the host's, and the port does not write it again. `Tokens`,
 `LastToken`, `Parent` and `Contains` were right for each of the 1,379 lists of tokens that the suite
 accepts or writes and a Go `string` holds, and `==` is equality. `IsValid` gave the suite's verdict
-of 947 texts of a pointer but five, which are past the length limit. It gives no reason and no
+of 947 texts of a pointer but five, which are past the maximum length. It gives no reason and no
 index.
 
 What the port adds is the rest:
