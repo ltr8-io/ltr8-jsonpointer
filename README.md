@@ -17,18 +17,18 @@ A text longer than the default is refused before it is read: 1,024 code points f
 8,192 and 65,536 at most: [`docs/surface.md`](docs/surface.md) names the option. A longer text takes
 a parser of one's own. Making and writing a pointer are not limited.
 
-The project is being set up. Every port holds a first implementation, and nothing is released.
-[`docs/surface.md`](docs/surface.md) gives each question and its name in each language.
+Every port has released 1.0.0. [`docs/surface.md`](docs/surface.md) gives each question and its name
+in each language.
 
 ## The ports
 
-| Port       | Repository                                                                            | Package                                  | Released      | Minimum runtime               |
-| ---------- | ------------------------------------------------------------------------------------- | ---------------------------------------- | ------------- | ----------------------------- |
-| Java       | [ltr8-jsonpointer-java](https://github.com/ltr8-io/ltr8-jsonpointer-java)             | `io.ltr8:ltr8-jsonpointer`               | nothing       | Java 21                       |
-| TypeScript | [ltr8-jsonpointer-typescript](https://github.com/ltr8-io/ltr8-jsonpointer-typescript) | `@ltr8/jsonpointer`                      | nothing       | Node 24, or a current browser |
-| Python     | [ltr8-jsonpointer-python](https://github.com/ltr8-io/ltr8-jsonpointer-python)         | `ltr8-jsonpointer`                       | nothing       | Python 3.11                   |
-| Go         | [ltr8-jsonpointer-go](https://github.com/ltr8-io/ltr8-jsonpointer-go)                 | `ltr8.io/jsonpointer` | nothing       | Go 1.27                       |
-| Rust       | [ltr8-jsonpointer-rust](https://github.com/ltr8-io/ltr8-jsonpointer-rust)             | `ltr8-jsonpointer`                       | nothing       | Rust 1.85                     |
+| Port       | Repository                                                                            | Package                                                                                      | Released | Minimum runtime               |
+| ---------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------- | ----------------------------- |
+| Java       | [ltr8-jsonpointer-java](https://github.com/ltr8-io/ltr8-jsonpointer-java)             | [`io.ltr8:ltr8-jsonpointer`](https://central.sonatype.com/artifact/io.ltr8/ltr8-jsonpointer) | 1.0.0    | Java 21                       |
+| TypeScript | [ltr8-jsonpointer-typescript](https://github.com/ltr8-io/ltr8-jsonpointer-typescript) | [`@ltr8/jsonpointer`](https://www.npmjs.com/package/@ltr8/jsonpointer)                       | 1.0.0    | Node 24, or a current browser |
+| Python     | [ltr8-jsonpointer-python](https://github.com/ltr8-io/ltr8-jsonpointer-python)         | [`ltr8-jsonpointer`](https://pypi.org/project/ltr8-jsonpointer/)                             | 1.0.0    | Python 3.11                   |
+| Go         | [ltr8-jsonpointer-go](https://github.com/ltr8-io/ltr8-jsonpointer-go)                 | [`ltr8.io/jsonpointer`](https://pkg.go.dev/ltr8.io/jsonpointer)                              | 1.0.0    | Go 1.27                       |
+| Rust       | [ltr8-jsonpointer-rust](https://github.com/ltr8-io/ltr8-jsonpointer-rust)             | [`ltr8-jsonpointer`](https://crates.io/crates/ltr8-jsonpointer)                              | 1.0.0    | Rust 1.85                     |
 
 This table is the record of what is released, and is changed with each release. Each port's
 README says how to install and use it.
@@ -47,7 +47,8 @@ higher where its registry already holds that number. It does so once it passes t
 conformance suite at `MAJOR.MINOR` is this repository at the tag `vMAJOR.MINOR.0`, and a patch moves
 no tag here. The table of the ports above records what each port has released.
 
-No project version is released. The first is 1.0.0.
+The first project version is 1.0.0, and every port has released it. This repository is tagged
+`v1.0.0` at `abf74c8`.
 
 ## Conformance
 

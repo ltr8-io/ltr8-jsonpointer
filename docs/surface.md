@@ -5,8 +5,8 @@ of every port, and a column is a port's name for it. An empty cell says the port
 point. A name a port adds or changes is added or changed here in the same change. Before a port's
 first version its names are free; after it, a rename is a major version.
 
-The names are those of each port's first implementation, and none is released. What goes with the
-names of the Python, the Go and the Rust is below, under Beside the names.
+The names are those of each port's 1.0.0. What goes with the names of the Python, the Go and the
+Rust is below, under Beside the names.
 
 The conformance contract's entry points are among the rows. The two options are on a text and not on
 a value, so no port judges a value by them.
