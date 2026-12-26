@@ -381,9 +381,9 @@ still be refused.
   `[`, `"` and every character beyond ASCII among them: the fragment is a URI's, not an IRI's.
 - **The octets** a fragment stands for, each admitted character its own octet and each `%XX` the
   octet it encodes, are the pointer's text in UTF-8, read as `pointer` reads octets. Any octet may
-  be percent-encoded: `%2F` is a `/` and separates tokens, `%7E30` and `~%30` are the escape
-  `~0`, and `%41` is `A` (section 6: the text is UTF-8 with what the production does not admit
-  percent-encoded, so decoding every encoding is the way back).
+  be percent-encoded: `%2F` is a `/` and separates tokens, `%41` is `A`, and `%7E0`, `~%30` and
+  `%7E%30` are each the escape `~0` (section 6: the text is UTF-8 with what the production does not
+  admit percent-encoded, so decoding every encoding is the way back).
 - **Octets read as a fragment** are its characters, one an octet, so an octet beyond ASCII is a
   character the grammar refuses. A reader that reads a fragment case's `input` as octets reads its
   UTF-8: every refusal of a fragment falls at or before its first character beyond ASCII, and no
