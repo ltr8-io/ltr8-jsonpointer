@@ -75,6 +75,11 @@ all that its author needs.
   options, and the writes the contract's rules ask of other cases: the write of a text of every
   `input`, and the refused write of each spelling out of bounds that the README lists. A token
   with a lone surrogate is asked of the write by tokens where the port's pointer cannot hold one.
+- It does not ask a `value` case of the text that a pointer gives of itself, by an accessor or a
+  host's conversion that cannot refuse, such as `text()`, `toString()` or `string(pointer)`. That
+  text is the value's own and is held to no length. The reader may still use it to compare a value
+  read. A plain function that takes a value and answers a text of the format is a write, and it is
+  asked (the README, The formats).
 - A wrong answer planted in a copy of the cases is shown to fail it. `ltr8cases.py plant --kind
   answer` makes the copy, and the README's section The tools has the command.
 - Its own tests prove each comparison it makes, by a planted wrong answer of each kind in place of

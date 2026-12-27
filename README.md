@@ -15,8 +15,9 @@ ltr8 libraries is published at https://ltr8.io.
 A text longer than the default is refused before it is read: 1,024 code points for a pointer, and
 8,192 for a fragment. The limits are the library's and no standard's. A caller raises them, to
 8,192 and 65,536 at most: [`docs/surface.md`](docs/surface.md) names the option. A longer text takes
-a parser of one's own. A write is held to the same lengths, counted in the code points of the text
-it would write. Making a pointer from its tokens is not limited.
+a parser of one's own. The limit is the format's, on reading and on writing: a write is held to the
+same lengths, counted in the code points of the text it would write. Making a pointer from its
+tokens is not limited, and neither is the text a pointer gives of itself.
 
 Every port has released 1.0.0. [`docs/surface.md`](docs/surface.md) gives each question and its name
 in each language.

@@ -120,15 +120,18 @@ the write writes.
 A port's reader asks each `value` case, and each value read, through every write below that its
 port has, of the format made with the case's options.
 
-Whether the text a pointer gives of itself is a write the suite asks is open. These are the Java's
-`text()`, `toString()` and `fragment()`, the TypeScript's value itself and `jsonPointerFragment`,
-the Python's `str(pointer)` and `fragment()`, the Go's `string(pointer)` and `Fragment`, and the
-Rust's `as_str()` and `to_fragment()`. Each writes a pointer of any length, and the Java's README
-says its `text()` and `fragment()` are not held to a length. The contract's rule that a port's plain
-writes agree with its format of no option would hold them to the default `max_length`, and a
-string conversion of a host's cannot refuse. The cases that part them are the `value` cases of no
-option that the default refuses, `choice-length-limit.pointer.written.1` and
-`choice-length-limit.fragment.written.1` among them. This awaits the manager's word.
+The text that a pointer already made gives of itself is the value's own text, and no write the
+suite asks. This is the manager's reading of the contract's rule that a port's plain writes agree
+with its format of no option; the owner has not ruled on it. Such a text is given by an accessor,
+or by a host's conversion that cannot refuse: the Java's `text()`, `toString()` and `fragment()`,
+the TypeScript's value itself, the Python's `str(pointer)` and `fragment()`, the Go's
+`string(pointer)`, and the Rust's `as_str()` and `to_fragment()`. It is not held to a length, and a
+reader does not ask it of a `value` case, though it may use it to compare a value read. A write the
+suite asks is a format's write, or a plain function that takes a value and answers a text of the
+format, as the TypeScript's `jsonPointerFragment(pointer)` and the Go's `Fragment(pointer)` are
+(the README, The formats). So `choice-length-limit.pointer.written.1` and
+`choice-length-limit.fragment.written.1` are asked of the format's write, which refuses them by
+default.
 
 The Java's `main` has them, not released. The other ports' `main` hold the parsers of 1.0.0, whose
 writes take no option and are not limited; their formats are to come.

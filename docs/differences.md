@@ -34,9 +34,10 @@ version 2 of the case format. No port's reader reads version 3 yet. At version 3
   whose refusals carry the reason and the constraint as data, so it lacks neither `write_options`
   nor `write_reasons`. Its `JsonPointerConstraintException` carries no count yet, where the family's
   rule is that every library's own refusal for a length carries one; its refusal functions are
-  handed the count. Its `JsonPointer.of` refuses a token with a lone surrogate, so its write by
-  tokens is the one asked of a `LONE_SURROGATE` case, and its `JsonPointer` holds less than such a
-  value (the README, The value). It declares neither `lone_surrogates` nor `LONE_SURROGATE`.
+  handed the count. It gains `count()` in the pull request that moves its reader to version 3.
+  Its `JsonPointer.of` refuses a token with a lone surrogate, so its write by tokens is the one
+  asked of a `LONE_SURROGATE` case, and its `JsonPointer` holds less than such a value (the README,
+  The value). It declares neither `lone_surrogates` nor `LONE_SURROGATE`.
 - The writes of 1.0.0 are not limited, in any port: `choice-length-limit.pointer.written.1` and
   `choice-length-limit.fragment.written.1`, written at version 2, are refused for `max_length` at
   version 3. Every port's format is to come but the Java's, whose writes refuse them.

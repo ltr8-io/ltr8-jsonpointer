@@ -507,6 +507,18 @@ made with its `options`, or with none. `array-index` answers questions of a toke
 text: its input is a token as a value holds it, and every case of it is accepted, a token that is
 no array index answered so, not refused.
 
+A write that a reader asks is a format's write, or a plain function of the port that takes a value
+and answers a text of the format, such as the TypeScript's `jsonPointerFragment(pointer)` and the
+Go's `Fragment(pointer)`. The text that a pointer already made gives of itself, by an accessor or
+by a host's conversion that cannot refuse, is not a write the reader asks. Examples are the Java's
+`text()`, `toString()` and `fragment()`, the TypeScript's value itself, the Python's
+`str(pointer)` and `fragment()`, the Go's `string(pointer)`, and the Rust's `as_str()` and
+`to_fragment()`. It is the value's own text: it is not held to a length, and a reader asks it of
+no `value` case. A reader may still use it to compare a value read. This is the manager's reading
+of the contract's rule that a port's plain writes agree with its format of no option; the owner has
+not ruled on it. So `choice-length-limit.pointer.written.1` and
+`choice-length-limit.fragment.written.1`, refused by the defaults, are asked of the format's write.
+
 ### The value
 
 The value of `pointer` and `fragment` is the pointer's reference tokens, in order: an array of
@@ -640,8 +652,9 @@ count is of the text as it would be written: a separator one, `~0` and `~1` two 
 fragment each character it encodes three for each octet of its UTF-8. So `é` counts one in a
 pointer and six in a fragment, and `😀`, beyond U+FFFF, one and twelve: a token of 700 of `😀` is a
 pointer of 701 code points, written by default, and a fragment of 8,401, refused by default.
-Making a pointer from its tokens is not limited. `array-index` is asked of a token a caller holds,
-and has no option.
+The limit is the format's, on reading and on writing. Making a pointer from its tokens is not
+limited, and neither is the text a pointer gives of itself (The formats). `array-index` is asked of
+a token a caller holds, and has no option.
 
 Each case asks one format. A `value` case of `pointer` is written as a pointer, and one of
 `fragment` as a fragment, each by the format made with the case's options. No case reads in one
