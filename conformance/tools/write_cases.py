@@ -11,6 +11,12 @@ and the index too, from where the regular expression stops matching and where th
 decoding. A case is written only where the two agree on all of it; a disagreement stops the
 writer, since one of them is wrong.
 
+A write is judged as the read of the text it would write (version 3 of the case format): a writer's
+reason first, a token that holds a lone surrogate, then the text's length under the case's options,
+counted twice, as the code points of the text both means write and by a sum over the tokens'
+characters of what each is written as. A refusal for a length holds its count, the code points of
+the text read or of the text the write would have written.
+
 ``--check`` writes nothing, and exits 1 if a file differs from what this script would write.
 """
 
@@ -38,6 +44,8 @@ SLASH, TILDE, ZERO, ONE, PERCENT, DASH = map(ord, "/~01%-")
 HEX = "0123456789abcdefABCDEF"
 # RFC 3986 section 3.5's fragment, but for pct-encoded: unreserved, sub-delims, ":", "@", "/", "?".
 ADMITTED = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~!$&'()*+,;=:@/?"
+# The writer's reason of a token that holds a lone surrogate, which no text of either form spells.
+LONE_SURROGATE = "LONE_SURROGATE"
 
 
 # The rules the README states, as a scan.
@@ -199,6 +207,23 @@ def builds(fmt: str, options: dict) -> bool:
     """Whether a parser is made with the options: whether they admit a text."""
     default, greatest = LIMITS[fmt]
     return 0 <= options.get("min_length", 0) <= options.get("max_length", default) <= greatest
+
+
+def spelled_length(fmt: str, tokens: list[str]) -> int:
+    """The code points of the text a write spells for ``tokens``, summed over their characters
+    without spelling it: a separator one, ``~`` and ``/`` two each as ``~0`` and ``~1``, and in a
+    fragment each other character the production does not admit three for each of its octets."""
+    count = 0
+    for token in tokens:
+        count += 1
+        for ch in token:
+            if ch in "~/":
+                count += 2
+            elif fmt == "pointer" or ch in ADMITTED:
+                count += 1
+            else:
+                count += 3 * len(encode_utf8(ord(ch)))
+    return count
 
 
 def scan_text_written(tokens: list[str]) -> str:
@@ -385,7 +410,7 @@ class Writer:
         if broken:
             if family != "choice-length-limit":
                 raise SystemExit(f"{case['id']}: a text past the limit, in a family not of it")
-            case["refused"] = {"constraint": broken}
+            case["refused"] = {"constraint": broken, "count": counted}
         elif scanned[0] == "refused":
             case["refused"] = {"reason": scanned[1], "index": scanned[2]}
             if fmt == "fragment" and octets is None:
@@ -407,9 +432,25 @@ class Writer:
         self.add(cases, family, case)
         return case
 
-    def write(self, cases, family: str, group: str, fmt: str, tokens: list[str]):
-        case = {"id": self.next_id(family, group), "format": fmt,
-                "value": [lc.text(token) for token in tokens]}  # fmt: skip
+    def write(
+        self,
+        cases,
+        family: str,
+        group: str,
+        fmt: str,
+        tokens: list[str],
+        options: dict | None = None,
+    ):
+        """A case writing ``tokens`` under ``options``: a writer's reason first, then the text's
+        length, then the text, which both forms of the scan read back as the same tokens."""
+        case = {"id": self.next_id(family, group), "format": fmt}
+        if options:
+            if not builds(fmt, options):
+                raise SystemExit(
+                    f"{fmt} {options}: a value written under options that make no parser"
+                )
+            case["options"] = options
+        case["value"] = [lc.text(token) for token in tokens]
         lone = any(lc.is_surrogate(ord(c)) for token in tokens for c in token)
         try:
             "".join(tokens).encode("utf-8")
@@ -419,14 +460,24 @@ class Writer:
         if lone == encodes:
             raise SystemExit(f"{fmt} {tokens!r}: the scan and Python's codec disagree on its text")
         if lone:
-            # No token of a pointer holds a lone surrogate, so no pointer is made and nothing written.
-            case["refused"] = {"reason": "ENCODING"}
+            # No text of either form spells a lone surrogate, so the write is refused for it before
+            # any length is judged: there is no text to count.
+            case["refused"] = {"reason": LONE_SURROGATE}
             self.add(cases, family, case)
             return
-        case["written"] = self.written(fmt, tokens)
-        parsed = (scan_pointer if fmt == "pointer" else scan_fragment)(
-            lc.code_points(case["written"])
-        )
+        text = self.written(fmt, tokens)
+        count = len(lc.code_points(text))
+        if count != spelled_length(fmt, tokens):
+            raise SystemExit(f"{fmt} {tokens!r}: {count} code points written, and summed otherwise")
+        broken = scan_length(fmt, options or {}, count)
+        if broken:
+            if family != "choice-length-limit":
+                raise SystemExit(f"{case['id']}: a write past the limit, in a family not of it")
+            case["refused"] = {"constraint": broken, "count": count}
+            self.add(cases, family, case)
+            return
+        case["written"] = text
+        parsed = (scan_pointer if fmt == "pointer" else scan_fragment)(lc.code_points(text))
         assert parsed == ("accepted", list(tokens)), (tokens, parsed)
         self.add(cases, family, case)
 
@@ -475,6 +526,7 @@ def families() -> tuple[list[lc.Family], list[lc.Family]]:
     sampled(w)
     choice_length_limit(w)
     host_patterns(w)
+    hold_default_lengths([c for f in w.families for c in f.cases])
     disputed = [lc.Family(name, f"The cases of {name} on which a port and the suite disagree.", cases)
                 for name, cases in w.disputed.items()]  # fmt: skip
     return w.families, disputed
@@ -648,8 +700,8 @@ def choice_lone_surrogates(w: Writer) -> None:
     cases = w.family(
         "choice-lone-surrogates",
         "A lone surrogate in a pointer's text, refused at itself"
-        " whatever else is wrong, and in a token to write, refused, though section 3's"
-        " unescaped range takes in its code point.",
+        " whatever else is wrong, and in a token to write, refused for LONE_SURROGATE before any"
+        " length, though section 3's unescaped range takes in its code point.",
     )
     for s in (0xD800, 0xDBFF, 0xDC00, 0xDFFF):
         for cps in [[s], [SLASH, s], [SLASH, ord("a"), s, ord("b")], [SLASH, ord("a"), s],
@@ -663,6 +715,15 @@ def choice_lone_surrogates(w: Writer) -> None:
         for tokens in [["a", "\ud800"], ["\udc00"], ["\ud800a"], ["a\udbff", "b"],
                        ["\U0001f600\udc00"], ["\udc00\ud800"], ["", "\udfff"], ["~\ud800/"]]:  # fmt: skip
             w.write(cases, "choice-lone-surrogates", f"{fmt}-value", fmt, tokens)
+    # The writer's reason is judged before the lengths: each of these has a text that would break a
+    # length, by default or set, were its surrogate a character; and one breaks none.
+    for fmt, (n, _) in LIMITS.items():
+        for tokens, options in [(["a" * n + "\ud800"], None), (["ab\ud800"], {"max_length": 2}),
+                                (["\ud800"], {"max_length": 0}), (["\udc00"], {"min_length": 12}),
+                                (["\udc00" * 20], {"min_length": 12, "max_length": 12}),
+                                (["\U0001f600" * 3, "\udfff"], {"max_length": 5}),
+                                (["a\ud800"], {"max_length": 12})]:  # fmt: skip
+            w.write(cases, "choice-lone-surrogates", f"{fmt}-value-first", fmt, tokens, options)
 
 
 # Octets that are no UTF-8: a continuation alone, leads that begin no sequence, overlong forms,
@@ -1036,7 +1097,7 @@ def choice_length_limit(w: Writer) -> None:
                         {"min_length": 3, "max_length": 2}, {"min_length": 1, "max_length": 0},
                         {"min_length": n + 1}, {"min_length": greatest + 1, "max_length": greatest + 1}]:  # fmt: skip
             w.refused(cases, family, f"{fmt}.refused", fmt, options)
-        # A writer is not limited: the text is past what a read admits by default.
+        # A write is held to the length as a read is: the text is past what the default admits.
         w.write(cases, family, f"{fmt}.written", fmt, ["a" * n])
 
         def octets(text: bytes, options: dict | None = None, fmt: str = fmt) -> None:
@@ -1071,6 +1132,108 @@ def choice_length_limit(w: Writer) -> None:
     every = "/" + "".join(lead_characters())
     for n in (len(every), len(every) - 1):
         add("lead", "pointer", every, {"max_length": n})
+    choice_length_limit_writes(w, cases)
+
+
+def choice_length_limit_writes(w: Writer, cases: list[dict]) -> None:
+    """A write held to the lengths, counted in the code points of the text it would write: at each
+    bound, inside it and past it, by default and set, in ASCII, through escapes and encodings, and
+    beyond ASCII and beyond U+FFFF, whose text in a fragment is six to twelve times a pointer's."""
+    family = "choice-length-limit"
+
+    def put(group: str, fmt: str, tokens: list[str], options: dict | None = None) -> None:
+        w.write(cases, family, f"{fmt}.{group}", fmt, tokens, options)
+
+    def ascii(count: int) -> list[str]:
+        """One token whose text is ``count`` code points, a separator and letters."""
+        return ["a" * (count - 1)]
+
+    for fmt, (n, greatest) in LIMITS.items():
+        # By default, at the bound and inside it; past it is the group written.
+        for count in (n - 1, n):
+            put("write-default", fmt, ascii(count))
+        for count in (greatest, greatest + 1):
+            put("write-upper-bound", fmt, ascii(count), {"max_length": greatest})
+        for options in [
+            {"max_length": 12},
+            {"min_length": 12},
+            {"min_length": 12, "max_length": 12},
+        ]:
+            for count in (11, 12, 13):
+                put("write-set", fmt, ascii(count), options)
+        # Many tokens: each separator counts.
+        for options in [{"max_length": 12}, {"min_length": 12}]:
+            for count in (11, 12, 13):
+                put("write-set", fmt, [""] * (count - 2) + ["a"], options)
+        for tokens, options in [([], {"max_length": 0}), ([""], {"max_length": 0}),
+                                ([], {"min_length": 1}), ([""], {"min_length": 1}),
+                                ([], {"min_length": 0, "max_length": 0})]:  # fmt: skip
+            put("write-empty", fmt, tokens, options)
+        # What is counted is the text written, its escapes two each, and not the token's characters.
+        for options in [
+            {"max_length": 12},
+            {"max_length": 11},
+            {"min_length": 12},
+            {"min_length": 13},
+        ]:
+            put("write-as-written", fmt, ["~/~/~a"], options)
+        for options in [{"max_length": 4}, {"max_length": 3}, {"min_length": 4}, {"min_length": 5}]:
+            put("write-as-written", fmt, ["%", ""], options)
+        for options in [{"max_length": 4}, {"max_length": 3}, {"min_length": 5}]:
+            put("write-as-written", fmt, [" ~"], options)
+
+    # Beyond ASCII: one code point in a pointer however many units it takes, and in a fragment
+    # three code points for each octet of its UTF-8. The same tokens in both forms, at bounds each
+    # form sets apart.
+    for fmt in LIMITS:
+        for tokens, options in [(["\U0001f600\U0001f600"], {"max_length": 3}),
+                                (["\U0001f600" * 3], {"max_length": 3}),
+                                (["\u00e9\u00e9"], {"max_length": 3}),
+                                (["\U0001f600"], {"max_length": 2}), (["\U0001f600"], {"min_length": 3}),
+                                (["\U0001f600"], {"max_length": 12}), (["\U0001f600"], {"max_length": 13}),
+                                (["\U0001f600"], {"min_length": 13}), (["\U0001f600"], {"min_length": 14}),
+                                (["\u00e9"], {"max_length": 2}), (["\u00e9"], {"max_length": 6}),
+                                (["\u00e9"], {"min_length": 7}), (["\u20ac"], {"max_length": 9}),
+                                (["\u20ac"], {"max_length": 10}), (["\u00e9", "\u20ac", "\U0001f600"],
+                                {"min_length": 6, "max_length": 6}), (["\U0001f600" * 700], None),
+                                (["\u00e9" * 1365 + "a"], None), (["\u00e9" * 1365 + "ab"], None),
+                                (["\U0001f600" * 682 + "abcdefg"], None),
+                                (["\U0001f600" * 682 + "abcdefgh"], None),
+                                (["\U0001f600" * 1023], None), (["\U0001f600" * 1024], None)]:  # fmt: skip
+            put("write-wide", fmt, tokens, options)
+
+
+def hold_default_lengths(cases: list[dict]) -> dict[str, int]:
+    """The contract's A value written again past a default length, for this hub: every constraint
+    of a read is a length on the text, so no case is refused for a constraint on the value read,
+    and no write again is asked of one; a case that would be one stops the writer. And every
+    ``value`` case that sets no ``max_length`` is held to the default by a count of its own, the
+    sum over its tokens: refused for ``max_length`` with that count where it breaks the default,
+    and not refused for a length where it does not. Answers the longest text so written of each
+    format."""
+    longest: dict[str, int] = {}
+    for case in cases:
+        refused = case.get("refused", {})
+        if "value" not in case:
+            if "constraint" in refused and refused["constraint"] not in LENGTHS:
+                raise SystemExit(
+                    f"{case['id']}: a constraint on the value read, which no write asks"
+                )
+            continue
+        options = case.get("options", {})
+        tokens = ["".join(map(chr, lc.code_points(t))) for t in case["value"]]
+        if "max_length" in options or any(lc.is_surrogate(ord(c)) for t in tokens for c in t):
+            continue
+        fmt = case["format"]
+        count = spelled_length(fmt, tokens)
+        past = count > LIMITS[fmt][0]
+        if past != (refused == {"constraint": "max_length", "count": count}) or (
+            not past and refused.get("constraint") == "max_length"
+        ):
+            raise SystemExit(f"{case['id']}: {count} code points, against the default max_length")
+        if "written" in case:
+            longest[fmt] = max(longest.get(fmt, 0), count)
+    return longest
 
 
 if __name__ == "__main__":

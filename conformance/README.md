@@ -26,8 +26,9 @@ that port's CI. This page says what the whole is held to.
   them. A comparison of ports alone cannot find a mistake every port shares.
 - **Every answer can be stated.** The library holds no document and evaluates nothing, so no
   case holds one: each is the text of a pointer, its octets, a token or the tokens to write, a
-  question, and the answer, or the reason and the index of the refusal. A refusal's message is
-  each port's own and is not compared.
+  question, and the answer, or the reason and the index of the refusal, or its constraint and, for
+  a length, its count. A refused write names no index. A refusal's message is each port's own and
+  is not compared.
 - **A deliberate difference is a rule that names its entry** of `docs/differences.md`, allows that
   difference and nothing wider, and is added with the entry in one change.
 - **It runs in CI here**, against each port's `main`, on the oldest runtime each port admits and

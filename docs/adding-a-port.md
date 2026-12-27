@@ -64,19 +64,44 @@ all that its author needs.
 
 - It reads the suite at a commit of this repository, pinned by its full SHA in the port. A script of
   the port fetches it, in CI as on a desk. A suite that was not fetched fails the test.
+- It reads the version of the case format that the README's line states, 3, and refuses a suite of
+  another version.
 - It skips no case but those of a capability the port declares it lacks. The declaration is a row of
-  [`differences.md`](differences.md), Capability declarations.
-- A wrong answer planted in a copy of the cases is shown to fail it. `ltr8cases.py plant` makes the
-  copy, and the contract's section The tools has the command.
+  [`differences.md`](differences.md), Capability declarations. `write_options` skips the `value`
+  cases that hold an option, since no option is a writer's. `write_reasons` and `count` skip
+  nothing: a port that declares `write_reasons` holds every refused write to the verdict alone,
+  comparing no reason, constraint or kind, and one that declares `count` compares no count.
+- It asks every write a case states, through every write of the format made with the case's
+  options, and the writes the contract's rules ask of other cases: the write of a text of every
+  `input`, and the refused write of each spelling out of bounds that the README lists. A token
+  with a lone surrogate is asked of the write by tokens where the port's pointer cannot hold one.
+- It asks a `value` case of a format's writes alone. A writer of a pointer the caller already
+  holds, which takes no format and no option and gives the pointer's text or its fragment, gives
+  the value's own text, held to no length, however the host spells it. The reader does not ask it
+  of a `value` case, and may still use it to compare a value read (the README, The formats, names
+  each port's).
+- A wrong answer planted in a copy of the cases is shown to fail it. `ltr8cases.py plant --kind
+  answer` makes the copy, and the README's section The tools has the command.
+- Its own tests prove each comparison it makes, by a planted wrong answer of each kind in place of
+  the port's, which it fails: the verdict, the reason, the index, the constraint, the kind of the
+  refusal, the count, the bound where the port's refusal carries one, the value read, the text
+  written, the check of a write, and a refused write that appends to its sink (the README, A
+  reader's own tests). A comparison that no planted answer fails compares nothing.
+- The library's own refusal for a length carries its count beside its bound, in code points of the
+  text read or of the text the write would have written ([`surface.md`](surface.md)). A port whose
+  refusal does not carry it yet declares `count`, and its reader compares no count.
 - The port's own tests hold what no case states:
-  - a token that is octets and no UTF-8, given to what makes a pointer, where the language's string
-    is octets;
+  - a token that is octets and no UTF-8, given to what makes a pointer and to each write of tokens,
+    where the language's string is octets;
+  - the making of a pointer of a token with a lone surrogate, where the pointer cannot hold one: it
+    refuses, and no pointer holds such a token;
   - the parent of the pointer of no token, and the value of a token that is no array index or is
     past 2^53 - 1, each as `surface.md` says;
   - two pointers that are equal have one hash, where the language has one, and a caller who changes
     the list of tokens he gave or was given changes no pointer;
   - a value that is no pointer, where the type is the host's and can hold one: each function of the
-    port that is given a pointer answers of it as `surface.md` says;
+    port that is given a pointer answers of it as `surface.md` says, its write as a fragment among
+    them, whose refusal no case states;
   - an option that is no whole number, where the language lets a caller write it;
   - a read of a range of a larger text, where the port has one: what stands before and after the
     range changes no answer, the length is the range's, and an index counts from the start that
