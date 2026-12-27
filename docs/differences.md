@@ -24,12 +24,14 @@ version 2 of the case format. No port's reader reads version 3 yet. At version 3
 
 - The writer's reason of a token that holds a lone surrogate is `LONE_SURROGATE`, a writer's alone,
   and no longer `ENCODING`, which is a reason of a read only. So the Go and the Rust declare
-  `LONE_SURROGATE` where they declared the writer's `ENCODING`. Each of its 30 cases marks
-  `lone_surrogates` too, so the two declarations skip the same 136 cases.
+  `LONE_SURROGATE` where they declared the writer's `ENCODING`. `LONE_SURROGATE` marks 30 cases,
+  each of them among the 136 that `lone_surrogates` marks, so together the two skip those 136.
 - A port whose write takes no options declares `write_options`, and skips the 108 `value` cases
   that hold one. A port whose write's refusal carries no reason or constraint as data declares
   `write_reasons`, and one whose refusal for a length carries no count declares `count`; these two
-  skip no case. The 1.0.0 writes of every port take no option and carry no refusal as data.
+  skip no case. The 1.0.0 writes of every port take no option, and none refuses a value of the
+  suite's shape as data: none is held to a length, and the Go's refusals of a token that is no
+  UTF-8 and of a `jsontext.Pointer` that is no pointer (below) are of values no case states.
 - The Java's `main`, not released, has `JsonPointerFormat`, whose writes take both options and
   whose refusals carry the reason and the constraint as data, so it lacks neither `write_options`
   nor `write_reasons`. Its `JsonPointerConstraintException` carries no count yet, where the family's

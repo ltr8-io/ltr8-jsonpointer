@@ -97,7 +97,10 @@ def fragment_text(pointer: str) -> str:
 def hub_write(fmt: str, value, options: dict) -> tuple:
     """What the format made with ``options`` writes for ``value``, by the checker's own means:
     ``("written", text)``, ``("reason", "LONE_SURROGATE")`` or ``("constraint", name, count)``. It
-    returns for every value and every options, and raises nothing."""
+    returns for every value and every options, ``("constraint", "options", None)`` where they make
+    no parser or are no object, and raises nothing."""
+    if not isinstance(options, dict):
+        return NO_PARSER
     default, most = DEFAULT_LENGTHS[fmt]
     least, greatest = options.get("min_length", 0), options.get("max_length", default)
     if not (type(least) is int and type(greatest) is int and 0 <= least <= greatest <= most):

@@ -507,20 +507,21 @@ made with its `options`, or with none. `array-index` answers questions of a toke
 text: its input is a token as a value holds it, and every case of it is accepted, a token that is
 no array index answered so, not refused.
 
-A write that a reader asks is a format's write, the format of no option among them. A port's
-writer of a pointer the caller already holds, outside a format, is not one. It takes no format and
-no option, and gives one of the two texts of that pointer, its pointer's text or its fragment. That
-text is the value's own: it is held to no length, and a reader asks it of no `value` case, though
-it may use it to compare a value read. Whether the host spells such a writer as a method, a free
+A write that a reader asks is a format's write, the format of no option among them. A port's writer
+of a pointer the caller already holds, outside a format, is not one. It takes no format and no
+option, and gives one of the two texts of that pointer, its pointer's text or its fragment. That
+text is the value's own: it is held to no length, and a reader asks it of no `value` case, though it
+may use it to compare a value read. Whether the host spells such a writer as a method, a free
 function or a conversion decides nothing, and the five ports are alike. They are the Java's
 `text()`, `toString()` and `fragment()`, the TypeScript's value itself and
 `jsonPointerFragment(pointer)`, the Python's `str(pointer)` and `fragment()`, the Go's
 `string(pointer)` and `Fragment(pointer)`, and the Rust's `as_str()` and `to_fragment()`. Where a
 host's pointer type can hold what is no pointer, or a token that no text spells, such a writer may
-refuse it: the Go's `jsontext.Pointer("abc")` (A value that is no pointer), or a token with a lone
-surrogate in the TypeScript. That refusal is the port's own, held by its own tests. This is the
-manager's reading of the contract's rule that a port's plain writes agree with its format of no
-option; the owner has not ruled on it. So `choice-length-limit.pointer.written.1` and
+refuse it. The Go's `Fragment` scans the pointer first, so it refuses `jsontext.Pointer("abc")` (A
+value that is no pointer), and a pointer whose octets are no UTF-8 for `ENCODING`, with a
+`*SyntaxError` of a reason and an index. That refusal is the port's own, held by its own tests. This
+is the manager's reading of the contract's rule that a port's plain writes agree with its format of
+no option; the owner has not ruled on it. So `choice-length-limit.pointer.written.1` and
 `choice-length-limit.fragment.written.1`, refused by the defaults, are asked of the format's write.
 
 ### The value
