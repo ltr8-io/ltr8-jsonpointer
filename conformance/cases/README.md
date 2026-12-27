@@ -649,7 +649,9 @@ form and writes in the other: a pointer read from a fragment and written as a po
 `value` of `pointer`, judged by that format's options alone, and its text may be within a bound
 that its fragment broke, or the other way. The groups `choice-length-limit.pointer.write-wide` and
 `choice-length-limit.fragment.write-wide` state the same tokens under the same options in both
-forms, written in one and refused in the other.
+forms, many of them written in one and refused in the other: `.4`, of `😀` under a `max_length` of
+2, is written as a pointer of 2 code points and refused as a fragment of 13, and `.12`, of `é` under
+a `min_length` of 7, refused as a pointer of 2 and written as a fragment of 7.
 
 A pointer's text is the one it has, so a value read is written in the text it was read from, and
 no length the read kept refuses its write. A fragment's is the spelling with the fewest encodings,

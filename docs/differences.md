@@ -19,6 +19,30 @@ those mark ([`conformance/cases/README.md`](../conformance/cases/README.md), The
 | Go | `lone_surrogates`: its text is bytes, and a lone surrogate has none in UTF-8; `ENCODING`, of a token to write: a token is bytes too, and holds no lone surrogate |
 | Rust | `lone_surrogates`: its text is UTF-8 or bytes, and neither holds one; `ENCODING`, of a token to write: a token is a `str`, which holds none |
 
+Each row is of the port at the commit of the suite it pins, and every pin holds the suite at
+version 2 of the case format. No port's reader reads version 3 yet. At version 3 these change:
+
+- The writer's reason of a token that holds a lone surrogate is `LONE_SURROGATE`, a writer's alone,
+  and no longer `ENCODING`, which is a reason of a read only. So the Go and the Rust declare
+  `LONE_SURROGATE` where they declared the writer's `ENCODING`. Each of its 30 cases marks
+  `lone_surrogates` too, so the two declarations skip the same 136 cases.
+- A port whose write takes no options declares `write_options`, and skips the 108 `value` cases
+  that hold one. A port whose write's refusal carries no reason or constraint as data declares
+  `write_reasons`, and one whose refusal for a length carries no count declares `count`; these two
+  skip no case. The 1.0.0 writes of every port take no option and carry no refusal as data.
+- The Java's `main`, not released, has `JsonPointerFormat`, whose writes take both options and
+  whose refusals carry the reason and the constraint as data, so it lacks neither `write_options`
+  nor `write_reasons`. Its `JsonPointerConstraintException` carries no count yet, where the family's
+  rule is that every library's own refusal for a length carries one; its refusal functions are
+  handed the count. Its `JsonPointer.of` refuses a token with a lone surrogate, so its write by
+  tokens is the one asked of a `LONE_SURROGATE` case, and its `JsonPointer` holds less than such a
+  value (the README, The value). It declares neither `lone_surrogates` nor `LONE_SURROGATE`.
+- The writes of 1.0.0 are not limited, in any port: `choice-length-limit.pointer.written.1` and
+  `choice-length-limit.fragment.written.1`, written at version 2, are refused for `max_length` at
+  version 3. Every port's format is to come but the Java's, whose writes refuse them.
+
+A port that moves its pin to version 3 states its declarations here.
+
 ## Ones that change an answer
 
 None.
@@ -49,18 +73,24 @@ None.
   The Go and the Rust take a slice, whose start an index counts from. The TypeScript has no read of
   a part.
 - **A token that has no UTF-8 is each language's own.** The Java, the TypeScript and the Python
-  refuse one that holds a lone surrogate, each with its host's plain error for a wrong argument,
-  which carries no reason and no index. The Go's token is bytes, and `FromTokens` and `Child` refuse
-  one that is no UTF-8 with a `*TokenError`. No case states a token of bytes, and the port's own
-  tests hold it. The Rust's token is a `str`, which is UTF-8, so `from_tokens` and `child` refuse
-  nothing. `ENCODING` is still a reason of the reads of both, of octets and of a fragment whose
-  octets are no UTF-8.
+  refuse to make a pointer of one that holds a lone surrogate, each with its host's plain error for
+  a wrong argument, which carries no reason and no index. The suite asks no such making: it asks
+  the write of the tokens, which gives `LONE_SURROGATE` (the README, The writer's reasons), and the
+  Java's `main` has that write, `JsonPointerFormat.write(StringBuilder, List)`. The Go's token is
+  bytes, and `FromTokens` and `Child` refuse one that is no UTF-8 with a `*TokenError` of
+  `ReasonEncoding`. No case states a token of bytes, which no value of the suite's shape can hold:
+  its refusal is no writer's reason of the suite, and the port's own tests hold it. The Rust's
+  token is a `str`, which is UTF-8, so `from_tokens` and `child` refuse nothing. `ENCODING` is
+  still a reason of the reads of both, of octets and of a fragment whose octets are no UTF-8.
 - **In the Go a value of the pointer's type may be no pointer.** The type is the standard library's
   `jsontext.Pointer`, a string that a conversion makes of any text. Its methods judge nothing:
   `Tokens` of `abc` is the one token `abc`. `Child` and `Fragment` judge their pointer first, and
-  refuse it as `Parse` refuses its text. The Java's, the Python's and the Rust's types are made by a
-  read or of tokens alone, and the TypeScript's brand refuses any other string when a program is
-  compiled.
+  refuse it as `Parse` refuses its text, with the reason and an index into the pointer's text. No
+  case states such a value, since a list of tokens is always a pointer: the write of one in the
+  text form is a write of a text, which every `input` case of `pointer` asks, and its write as a
+  fragment is the port's own, which its own tests hold (the README, A value that is no pointer).
+  The Java's, the Python's and the Rust's types are made by a read or of tokens alone, and the
+  TypeScript's brand refuses any other string when a program is compiled.
 - **The Go's zero `Parser` panics where it reads.** Every type there has a zero value, and this one
   reads neither a pointer nor a fragment: it is a fault of the program, and no refusal of a text. No
   other port has such a value.
