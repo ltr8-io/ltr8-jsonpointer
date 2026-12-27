@@ -527,7 +527,7 @@ value): its write is not asked of such a case, and the port's write by tokens is
 `LONE_SURROGATE`. That the making refuses is the port's own, and its own tests hold it.
 
 A port whose token is octets, as Go's `string` is, holds no lone surrogate and can be given a token
-that is no UTF-8. It refuses to make or write that pointer, with no index, and never writes another
+that is no UTF-8. It refuses to make that pointer, with no index, and never writes another
 character in the octets' place. No case states one, since a case's token is a text: it is a value
 no value of this README's shape can state, so its refusal is no writer's reason of the suite
 (The writer's reasons), and the port tests it for itself. In a language whose token is UTF-8
