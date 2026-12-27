@@ -497,29 +497,55 @@ pointer against one: section 4's evaluation and section 7's error handling are a
 
 | Format | Reads | Writes | RFC 6901 |
 |---|---|---|---|
-| `pointer` | a pointer's text, from text or from its UTF-8 octets | the text of tokens | section 3 |
-| `fragment` | a URI fragment identifier, from text or from its ASCII octets | the fragment of tokens | section 6 |
+| `pointer` | a pointer's text, from text or from its UTF-8 octets | the text of tokens, held to its lengths | section 3 |
+| `fragment` | a URI fragment identifier, from text or from its ASCII octets | the fragment of tokens, held to its lengths | section 6 |
 | `array-index` | one reference token, decoded | nothing | section 4 |
 
-Every accepted case of `pointer` and `fragment` holds `written`. `array-index` answers questions
-of a token and reads no text: its input is a token as a value holds it, and every case of it is
-accepted, a token that is no array index answered so, not refused.
+Every accepted case of `pointer` and `fragment` holds `written`, the text the format made with the
+case's options writes for the value read, and every `value` case of them is written by the format
+made with its `options`, or with none. `array-index` answers questions of a token and reads no
+text: its input is a token as a value holds it, and every case of it is accepted, a token that is
+no array index answered so, not refused.
 
 ### The value
 
 The value of `pointer` and `fragment` is the pointer's reference tokens, in order: an array of
 strings, each a token decoded, with no escape and no percent-encoding. `[]` is the empty pointer
 and `[""]` the pointer of one empty token. `accepted` and `value` are such arrays, and a port's
-value equals one where it holds the same tokens in the same order. No token of a pointer holds a
-lone surrogate, so no `accepted` holds one. A `value` whose token holds one, that token written
-as its code points (`["a", [55296]]` is two tokens), is refused for `ENCODING` with no index and
-no `written`: a port refuses to make such a pointer, and so has none to write.
+value equals one where it holds the same tokens in the same order. No token of a pointer read
+holds a lone surrogate, so no `accepted` holds one. A `value` may: a token that holds one is
+written as its code points (`["a", [55296]]` is two tokens), and its write is refused for the
+writer's reason `LONE_SURROGATE`, with no index and no `written` (The writer's reasons).
+
+A list of tokens is always a pointer: every sequence of code points is a token, and every list of
+tokens has a text. So a write of a `value` is refused for two things alone, `LONE_SURROGATE` and a
+length (The length of a text). A reader makes its port's value from the tokens and writes it
+through every write of the format the case is asked of. Where the port's pointer cannot hold a
+token with a lone surrogate, as the Java's `JsonPointer`, whose making refuses one, the pointer is a
+host type that holds less than the value (the contract's A host type that holds less than the
+value): its write is not asked of such a case, and the port's write by tokens is, which gives
+`LONE_SURROGATE`. That the making refuses is the port's own, and its own tests hold it.
 
 A port whose token is octets, as Go's `string` is, holds no lone surrogate and can be given a token
-that is no UTF-8. It refuses to make that pointer, for `ENCODING` and with no index, and never
-writes another character in the octets' place. No case states one, since a case's token is a text,
-and the port tests it for itself. In a language whose token is UTF-8 always, as Rust's `str` is, the
-making of a pointer refuses nothing.
+that is no UTF-8. It refuses to make or write that pointer, with no index, and never writes another
+character in the octets' place. No case states one, since a case's token is a text: it is a value
+no value of this README's shape can state, so its refusal is no writer's reason of the suite
+(The writer's reasons), and the port tests it for itself. In a language whose token is UTF-8
+always, as Rust's `str` is, the making of a pointer refuses nothing.
+
+### A value that is no pointer
+
+A port whose pointer is a text, as the Go's `jsontext.Pointer` is a `string`, can be given a value
+of that type that is no pointer: `jsontext.Pointer("abc")`. It is no value of this README's shape,
+since a list of tokens is always a pointer, and no `value` case states one. A write of it is a write
+of a text, not of a value. Of `pointer`, the text it writes is the text given, where a read takes
+it, and it refuses as the read refuses that text, with the read's reason and index or its
+constraint and `count`: the contract's A write of a text, asked of every `input` case of `pointer`,
+refused ones among them, where the port's `docs/surface.md` row says its write answers so. Of
+`fragment`, the text given is a pointer's and the text written a fragment's, so no `input` case of
+either format states it: the refusal is the port's own, held by its own tests and named in
+[`../../docs/differences.md`](../../docs/differences.md). An index it carries is into the text
+given, which the contract lets a write's refusal name and no reader compares.
 
 ### The text
 
@@ -535,9 +561,11 @@ character beyond ASCII among them.
   refusing a lone surrogate is this README's choice, and the `choice-lone-surrogates` family holds
   its cases. Octets are UTF-8 by RFC 3629, which encodes no surrogate.
 - **Writing** puts a `/` before each token, writes `~` as `~0` and `/` as `~1`, and every other
-  character as itself. A pointer has exactly one text, so the text written is the text read.
-  Where a port's value is the pointer's text, the writer given the value read is that text
-  written again from its tokens.
+  character as itself, under every option. No option of this library changes what the grammar
+  reads, so none admits a `~` or a `/` unescaped, and none changes a write's spelling. A pointer
+  has exactly one text, so the text written is the text read, of the same length: no length a
+  read keeps refuses the write of its pointer. Where a port's value is the pointer's text, the
+  writer given the value read is that text written again from its tokens.
 
 ### The fragment
 
@@ -565,12 +593,15 @@ still be refused.
 - **Writing** gives the text in UTF-8, each octet the production admits as itself and every other
   as `%` and two upper-case hexadecimal digits (RFC 3986 section 2.1; section 6's table): the
   spelling with the fewest encodings. So the fragment written may differ from the one read; the
-  tokens it reads to are the same.
+  tokens it reads to are the same. The fewest encodings are the fewest code points, so the fragment
+  written is never longer than a fragment read of the same tokens, and may be shorter, which a
+  `min_length` the read keeps may refuse (The length of a text).
 
 ### The length of a text
 
 `pointer` and `fragment` each hold the length of the text they read to two options, before any
-character is read. A case states them in its `options`, and each is an integer.
+character is read, and the text they would write to the same two. A case states them in its
+`options`, and each is an integer.
 
 | Option | Admits | Where a case does not set it |
 |---|---|---|
@@ -584,7 +615,9 @@ pointer of 1,024 and are read by default, and 1,024 are refused. A read of a ran
 length.
 
 A text of a length they refuse is refused for that, whatever else is wrong with it, naming the
-option and no index. The refusal is a constraint on the text, so no value is judged by it.
+option and no index, and holding the text's code points as its `count`: of octets, the code points
+they decode to, each maximal subpart of an ill-formed sequence one. The refusal is a constraint on
+the text, so no value is judged by it.
 
 The empty text is a pointer, so a `max_length` of 0 admits it and nothing more. A parser is not
 made, and the case is `{"options": true}`, where either option is negative, where `max_length` is
@@ -600,9 +633,31 @@ passes those, as cases run and not skipped, and asserts their number.
 The defaults and the upper bounds are the library's own: RFC 6901 bounds no pointer, and RFC 3986 no
 fragment.
 
-A limit is on a text that is read. Making a pointer from its tokens is not limited, nor is writing
-one, so a port may write a text longer than its read admits. `array-index` is asked of a token a
-caller holds, and has no option.
+The lengths hold a write as they hold a read. The text a write would write, in its format's form,
+is held to them, and a write whose text breaks one is refused for that option, naming no index,
+with the code points of the text it would have written as its `count`, and writes nothing. The
+count is of the text as it would be written: a separator one, `~0` and `~1` two each, and in a
+fragment each character it encodes three for each octet of its UTF-8. So `é` counts one in a
+pointer and six in a fragment, and `😀`, beyond U+FFFF, one and twelve: a token of 700 of `😀` is a
+pointer of 701 code points, written by default, and a fragment of 8,401, refused by default.
+Making a pointer from its tokens is not limited. `array-index` is asked of a token a caller holds,
+and has no option.
+
+Each case asks one format. A `value` case of `pointer` is written as a pointer, and one of
+`fragment` as a fragment, each by the format made with the case's options. No case reads in one
+form and writes in the other: a pointer read from a fragment and written as a pointer's text is a
+`value` of `pointer`, judged by that format's options alone, and its text may be within a bound
+that its fragment broke, or the other way. The groups `choice-length-limit.pointer.write-wide` and
+`choice-length-limit.fragment.write-wide` state the same tokens under the same options in both
+forms, written in one and refused in the other.
+
+A pointer's text is the one it has, so a value read is written in the text it was read from, and
+no length the read kept refuses its write. A fragment's is the spelling with the fewest encodings,
+never longer than the one read and sometimes shorter. Two accepted cases state a `written` that a
+length of their own breaks, the contract's spelling out of bounds:
+`choice-length-limit.fragment.as-written.6` and `choice-length-limit.fragment.as-written.7`. A
+reader expects the write of each value read refused for `min_length`, with the code points of
+`written` as its `count`.
 
 ### The array index
 
@@ -628,8 +683,10 @@ either as its value. A fragment has many spellings of one pointer, so a `fragmen
 tokens it reads to, and its `written` is one spelling among them. Beside the reads, a reader asks
 the port these of every accepted case of `pointer` and `fragment`:
 
-- the writer given the pointer read writes exactly `written`, and `written` read again by the
-  case's format, under its `max_length` and no `min_length`, is the same pointer;
+- the writer of the format made with the case's options, given the pointer read, writes exactly
+  `written`, but where the case is a spelling out of bounds (The length of a text), and `written`
+  read again by the case's format, under its `max_length` and no `min_length`, is the same
+  pointer;
 - the pointer made from the `accepted` tokens, asked for its tokens, answers them;
 - where there is a token, the text of the pointer's parent is the text of all its tokens but the
   last, and the parent's child with the last token is the pointer;
@@ -655,7 +712,7 @@ always the pointer's first.
 |---|---|---|---|
 | `CHARACTER` | `fragment` | a character the fragment's grammar does not admit | that character |
 | `PERCENT` | `fragment` | a `%` not followed by two hexadecimal digits, the end of the text included | the `%` |
-| `ENCODING` | `pointer`, `fragment` | in a text, a lone surrogate; in octets, and in the octets a fragment stands for, a sequence that is not well-formed UTF-8; in a token to write, a lone surrogate | the surrogate; the first octet of that sequence, which in a fragment is the character that writes it, the `%` where it is encoded; none for a token to write |
+| `ENCODING` | `pointer`, `fragment` | in a text, a lone surrogate; in octets, and in the octets a fragment stands for, a sequence that is not well-formed UTF-8 | the surrogate; the first octet of that sequence, which in a fragment is the character that writes it, the `%` where it is encoded |
 | `START` | `pointer`, `fragment` | a pointer that is not empty and whose first character is not `/` | 0 |
 | `ESCAPE` | `pointer`, `fragment` | a `~` not followed by `0` or `1`, the end of the text included | the `~`, which in a fragment is the character that writes it, the `%` of a `%7E` |
 
@@ -671,13 +728,67 @@ at or before its first character beyond ASCII, so its index is the same in every
 pointer's text an index after a character beyond ASCII is not: `/😀~` is refused at 2 in code
 points, 3 in UTF-16 units and 5 in octets, and the cases hold such texts.
 
+A write of a value names no index (Judging a case, in the contract above). Its refusal for a
+reason of a read is never asked: a list of tokens is always a pointer, so a write gives
+`LONE_SURROGATE` or a length, and a reason of a read only as the write of a text does.
+
+## The writer's reasons
+
+A write refuses a value that no text of its form spells, for this reason, and names no index:
+
+| Reason | Of | What is wrong |
+|---|---|---|
+| `LONE_SURROGATE` | `pointer`, `fragment` | a token that holds a lone surrogate, which is no character: no pointer's text holds one, and no UTF-8 encodes one for a fragment |
+
+`LONE_SURROGATE` is a writer's alone: no read gives it. A read of a text that holds a lone surrogate
+refuses it for `ENCODING`, a reason of a read, at the surrogate; a token to write that holds one is
+refused for `LONE_SURROGATE`, with the port's refusal for a value it cannot write, which
+[`../../docs/surface.md`](../../docs/surface.md) names. The name is the Java's, of its
+`JsonPointerTextException.Reason`.
+
+It is judged first, before the lengths, whatever the case's options (the contract's The rule of a
+write): a value with no text has no length to judge. `choice-lone-surrogates.pointer-value-first`
+and `choice-lone-surrogates.fragment-value-first` hold it: `.1` of each under the default
+`max_length`, which the text would break, `.2`, `.3` and `.6` under a `max_length` set below it,
+`.4` under a `min_length` set above it, `.5` under both, and `.7` under a `max_length` the text
+would keep. A port that judged a length first would refuse `.1` to `.6` for that length.
+
+Every case of it is a `value` whose token is written as its code points, so each marks
+`lone_surrogates` too (The capabilities). A port whose string cannot hold a lone surrogate lacks
+both capabilities: it has no value to refuse, and skips the same 30 cases by either declaration.
+
+A token of octets that are no UTF-8, which a Go `string` holds, is a value that no value of this
+README's shape can state, since a case's token is a text: its refusal is no writer's reason of the
+suite and has no row (the contract's A writer's reason).
+[`../../docs/differences.md`](../../docs/differences.md) names it, and the port's own tests hold
+it.
+
+## The writer's options
+
+A write takes both options of its format, `min_length` and `max_length` (The length of a text). No
+option was a writer's at version 2 of the case format, when a write was not limited:
+
+No option of this library is a writer's.
+
+A `value` case holding any option marks `write_options` (The capabilities).
+
 ## The capabilities
+
+`write_options` marks a `value` case that holds an option, since no option is a writer's (The
+writer's options). `write_reasons` and `count` are capabilities of an answer, which skip no case: a
+port that declares `write_reasons` is held to the verdict alone of every write refused, and one that
+declares `count` compares no count.
 
 | Capability | Cases | A port lacks it where |
 |---|---:|---|
 | `octets` | 522 | it reads no octets |
-| `lone_surrogates` | 122 | its string cannot hold a lone surrogate, or is octets |
-| `ENCODING` | 16 | its token cannot hold a lone surrogate, so it has no value to refuse |
+| `lone_surrogates` | 136 | its string cannot hold a lone surrogate, or is octets |
+| `LONE_SURROGATE` | 30 | its token cannot hold a lone surrogate, so it has no value to refuse |
+| `write_options` | 108 | its write takes no options |
+| `write_reasons` | 85 | its write's refusal carries no reason or constraint as data |
+| `count` | 148 | its refusal for a length carries no count |
+
+Each port's declarations are in [`../../docs/differences.md`](../../docs/differences.md).
 
 ## The limits
 
@@ -715,8 +826,8 @@ the `choice-` family of each holds the rest.
 | [`beyond-ascii`](beyond-ascii.json) | 508 | Characters beyond ASCII and beyond the Basic Multilingual Plane in a pointer, raw and percent-encoded in a fragment, and as an array index; the first and the last character that each leading octet of UTF-8 begins | sections 3, 4 and 6; RFC 3986 section 3.5 |
 | [`choice-array-index-bound`](choice-array-index-bound.json) | 16 | Array indexes at and beyond 2^53 - 1 | this README, The array index |
 | [`choice-fragment-input`](choice-fragment-input.json) | 16 | Section 6's fragments with their `#`, and whole URIs, refused at the `#` or before | this README, The fragment |
-| [`choice-length-limit`](choice-length-limit.json) | 185 | Texts at the length limit and past it in code points, by default, set lower, set higher and to its upper bound, and below and at a least length, in ASCII and beyond it, well formed and not, a lone surrogate one, and octets that are no UTF-8, a maximal subpart one; options that admit nothing; a text written past the limit | this README, The length of a text |
-| [`choice-lone-surrogates`](choice-lone-surrogates.json) | 60 | A lone surrogate in each place of a pointer's text, alone and with other faults, and in a token to write | this README, The text and The value |
+| [`choice-length-limit`](choice-length-limit.json) | 299 | Texts at the length limit and past it in code points, by default, set lower, set higher and to its upper bound, and below and at a least length, in ASCII and beyond it, well formed and not, a lone surrogate one, and octets that are no UTF-8, a maximal subpart one; options that admit nothing; writes held to the same lengths, counted in the text they would write, at each bound, inside it and past it, through escapes and encodings, and beyond ASCII and U+FFFF in both forms | this README, The length of a text |
+| [`choice-lone-surrogates`](choice-lone-surrogates.json) | 74 | A lone surrogate in each place of a pointer's text, alone and with other faults, and in a token to write, refused before any length | this README, The text, The value and The writer's reasons |
 | [`escapes`](escapes.json) | 156 | Every token of up to three of `~`, `0`, `1`, `/` and `a` | sections 3 and 4 |
 | [`first-fault`](first-fault.json) | 176 | Texts, octets and fragments with two faults, in each order of the layers | this README, The layers |
 | [`fragment-escapes`](fragment-escapes.json) | 156 | Every token of up to three of `~`, `%7E`, `0`, `%31` and `%2F` | section 6; RFC 3986 section 2.1 |
@@ -730,7 +841,7 @@ the `choice-` family of each holds the rest.
 | [`rfc-examples`](rfc-examples.json) | 50 | Section 5's and section 6's tables, read and written, and section 4's `~01` | sections 4, 5 and 6 |
 | [`sampled`](sampled.json) | 300 | Pointers and fragments of random tokens, and each with one character changed, removed or added | as each case's |
 | [`writes`](writes.json) | 322 | Tokens written as a pointer and as a fragment: every ASCII character, escapes, empty tokens, characters beyond ASCII | sections 3 and 6; RFC 3986 section 2.1 |
-| Total | 3,903 | | |
+| Total | 4,031 | | |
 
 Every verdict, every value and every text written in the suite is computed twice: by
 `../tools/write_cases.py`'s own scan, written from this README with its own UTF-8 decoder, and by
@@ -738,7 +849,11 @@ regular expressions written from the ABNF of RFC 6901 sections 3 and 4 and RFC 3
 with Python's UTF-8 codec and `urllib.parse`'s `unquote_to_bytes` and `quote`, which share nothing
 with it. The reason and the index are computed twice too: the second time from where the regular
 expression stops matching and where the codec stops decoding. A case is written only where the two
-agree. RFC 6901 names no reason and no index; they are this README's.
+agree. RFC 6901 names no reason and no index; they are this README's. The length of a text written
+is counted twice, as the code points of the text both means write and as a sum over the tokens'
+characters of what each is written as. `../tools/check.py` holds every `value` case to a third
+means, its own `write`: a pointer's text spelled by regular expressions and a fragment's by
+Python's `str.encode`, the README's defaults stated again, and the order of a write.
 
 ## Disputed cases
 
@@ -752,10 +867,11 @@ They are in [`../tools/`](../tools/) and need Python 3.11 or later and nothing e
 ```bash
 python3 conformance/tools/write_cases.py        # writes the families and the disputed cases
 python3 conformance/tools/write_cases.py --check
-python3 conformance/tools/check.py              # the contract, the formats, this table, the writer
+python3 conformance/tools/check.py              # the contract, the formats, the writes, the writer
 python3 conformance/tools/check.py --cases DIR  # another directory, without the writer
 python3 conformance/tools/ltr8cases.py plant --kind answer --out DIR  # a copy with wrong answers
 python3 conformance/tools/ltr8cases.py plant --kind layout --out DIR  # a copy with breaches
+python3 conformance/tools/ltr8cases.py plant --kind write --out DIR   # faults of version 3's parts
 ruff check conformance/tools           # the lint, by tools/ruff.toml; it needs ruff
 ruff format --check conformance/tools  # the layout, by the same
 ```
