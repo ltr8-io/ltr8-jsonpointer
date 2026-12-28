@@ -16,8 +16,10 @@ here.
 
 Every port has released 1.0.0, on 2026-12-17. The conformance suite's stated cases are written, in
 `conformance/cases/`, to version 3 of the case format, and each port's own test asks them. Each
-port reads the suite at a commit it pins, and every port's pin holds the suite at version 2: a
-port's reader moves to version 3 when it moves its pin. The comparison of ports is not written.
+port reads the suite at a commit it pins. The Java's and the TypeScript's pins, on their `main`, not
+released, hold the suite at version 3, the TypeScript's at `ed7d53d` since
+ltr8-io/ltr8-jsonpointer-typescript#21. Every other port's pin holds it at version 2: a port's
+reader moves to version 3 when it moves its pin. The comparison of ports is not written.
 `docs/surface.md` gives each question and its name in each port.
 
 What the library answers is what the stated cases state, and `docs/surface.md` names each question
