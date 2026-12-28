@@ -19,8 +19,9 @@ those mark ([`conformance/cases/README.md`](../conformance/cases/README.md), The
 | Go | `lone_surrogates`: its text is bytes, and a lone surrogate has none in UTF-8; `ENCODING`, of a token to write: a token is bytes too, and holds no lone surrogate |
 | Rust | `lone_surrogates`: its text is UTF-8 or bytes, and neither holds one; `ENCODING`, of a token to write: a token is a `str`, which holds none |
 
-Each row is of the port at the commit of the suite it pins, and every pin holds the suite at
-version 2 of the case format. No port's reader reads version 3 yet. At version 3 these change:
+Each row is of the port at the commit of the suite it pins. The pin of every port but the Java holds
+the suite at version 2 of the case format. The Java's `main`, not released, pins a commit of the
+hub's `main` at version 3, and its reader reads version 3 alone. At version 3 these change:
 
 - The writer's reason of a token that holds a lone surrogate is `LONE_SURROGATE`, a writer's alone,
   and no longer `ENCODING`, which is a reason of a read only. So the Go and the Rust declare
@@ -34,10 +35,9 @@ version 2 of the case format. No port's reader reads version 3 yet. At version 3
   UTF-8 and of a `jsontext.Pointer` that is no pointer (below) are of values no case states.
 - The Java's `main`, not released, has `JsonPointerFormat`, whose writes take both options and
   whose refusals carry the reason and the constraint as data, so it lacks neither `write_options`
-  nor `write_reasons`. Its `JsonPointerConstraintException` carries no count yet, where the family's
-  rule is that every library's own refusal for a length carries one; its refusal functions are
-  handed the count. It gains `count()` in the pull request that moves its reader to version 3.
-  Its `JsonPointer.of` refuses a token with a lone surrogate, so its write by tokens is the one
+  nor `write_reasons`. Its `JsonPointerConstraintException` carries the count, `count()`, as the
+  family's rule asks of every library's own refusal for a length, and its refusal functions are
+  handed it, so it lacks no `count` either. Its `JsonPointer.of` refuses a token with a lone surrogate, so its write by tokens is the one
   asked of a `LONE_SURROGATE` case, and its `JsonPointer` holds less than such a value (the README,
   The value). It declares neither `lone_surrogates` nor `LONE_SURROGATE`.
 - The writes of 1.0.0 are not limited, in any port: `choice-length-limit.pointer.written.1` and
@@ -104,9 +104,10 @@ None.
 - **Some entry points are not in every port**, and no answer of the suite needs one.
   - A read that answers nothing where it refuses: the Java, the TypeScript and the Python have one.
     The Go and the Rust answer an `error` and a `Result`.
-  - Why and where a text is refused, without raising: the Java has a parser's refusal function,
-    and the TypeScript `jsonPointerRefusal` and `jsonPointerFragmentRefusal`. The Go and the Rust
-    answer the refusal as a value, the `error` and the `Err`. The Python has none: a caller catches
-    the `JsonPointerParserError` that `parse` raises.
+  - Why and where a text is refused, without raising: the Java's 1.0.0 has a parser's refusal
+    function, and the TypeScript `jsonPointerRefusal` and `jsonPointerFragmentRefusal`. The Go and
+    the Rust answer the refusal as a value, the `error` and the `Err`. The Python has none: a caller
+    catches the `JsonPointerParserError` that `parse` raises. The Java's format on its `main`, not
+    released, hands why and where to its `ReadRefusal`, and raises what that answers.
   - A read folded over the tokens, with no pointer made, and the text and the fragment written into
     a caller's array: the Java alone has them.
