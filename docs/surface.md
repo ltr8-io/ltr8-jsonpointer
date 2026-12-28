@@ -6,8 +6,9 @@ point. A name a port adds or changes is added or changed here in the same change
 first version its names are free; after it, a rename is a major version.
 
 The names are those of each port's 1.0.0. What goes with the names of the Python, the Go and the
-Rust is below, under Beside the names. The Java's `main`, not released, holds a format in place of
-its parser, `JsonPointerFormat`, whose names are under A write and the Java's format, below.
+Rust is below, under Beside the names. The Java's and the TypeScript's `main`, not released, hold
+a format in place of their parser, the Java's `JsonPointerFormat` and the TypeScript's
+`jsonPointerFormat`, whose names are under A write and the formats, below.
 
 The conformance contract's entry points are among the rows. The two options are on a text and not on
 a value, so no port judges a value by them: they hold the text a read reads and the text a write
@@ -105,7 +106,7 @@ interface the two alone implement. In the Rust the two are the members of one en
 has an arm for the rest. A later version may add a kind of refusal, as it may a reason, so a caller
 of the Python, the Go or the Rust keeps a default arm.
 
-## A write and the Java's format
+## A write and the formats
 
 The suite is written to version 3 of the case format, which states a write under a format's
 options ([`../conformance/cases/README.md`](../conformance/cases/README.md), The length of a text
@@ -131,35 +132,38 @@ agree with its format of no option; the owner has not ruled on it. The README, T
 each port's. So `choice-length-limit.pointer.written.1` and `choice-length-limit.fragment.written.1`
 are asked of the format's write, which refuses them by default.
 
-The Java's `main` has them, not released. The other ports' `main` hold the parsers of 1.0.0, whose
-writes take no option and are not limited; their formats are to come.
+The Java's and the TypeScript's `main` have them, not released, the TypeScript's since
+ltr8-io/ltr8-jsonpointer-typescript#20. The Python's, the Go's and the Rust's `main` hold the
+parsers of 1.0.0, whose writes take no option and are not limited; their formats are to come.
 
-| Question | Java, on its `main`, not released | TypeScript | Python | Go | Rust |
+| Question | Java, on its `main`, not released | TypeScript, on its `main`, not released | Python | Go | Rust |
 | -------- | ---- | ---------- | --- | --- | --- |
-| The format of no option | `JsonPointerFormat.STANDARD`, the text form, and `JsonPointerFormat.FRAGMENT` | to come | to come | to come | to come |
-| A format made from options | `JsonPointerFormat.builder()`, `.form(Form.TEXT)` or `.form(Form.FRAGMENT)`, `.minLength(long)`, `.maxLength(long)`, `.readRefusal(...)`, `.writeRefusal(...)`, `.build()`, which throws `IllegalArgumentException` for options no format has | to come | to come | to come | to come |
-| The options it holds | `form()`, `minLength()`, 0 where none was given, and `maxLength()`, the form's default where none was given | to come | to come | to come | to come |
-| A read that raises a refusal, of a text, a range and octets | `readJsonPointer`, `readString`, `readValue` | to come | to come | to come | to come |
-| A read that answers nothing where it refuses | `tryReadJsonPointer`, `tryReadString`, `tryReadValue`, an `Optional` | to come | to come | to come | to come |
-| A read that answers whether | `isValid` | to come | to come | to come | to come |
-| Why and where a text is refused, without raising | a `ReadRefusal` given to the builder: `syntax(text, from, to, format, reason, index)` and `length(text, from, to, format, constraint, count, bound)` | to come | to come | to come | to come |
-| A write of a value | `write(StringBuilder, JsonPointer)` | to come | to come | to come | to come |
-| A write of a value into octets | `write(byte[], offset, JsonPointer)`, the index after it: UTF-8 of a pointer, ASCII of a fragment | to come | to come | to come | to come |
-| A write by parts | `write(StringBuilder, List<? extends CharSequence>)`, of the tokens decoded | to come | to come | to come | to come |
-| A write of a text | `write(StringBuilder, String)`, of the text of the format's form as given | to come | to come | to come | to come |
-| The check of a write | `isWritable(JsonPointer)`, `isWritable(List)`, `isWritable(CharSequence)` | to come | to come | to come | to come |
-| Why a write is refused, without raising | a `WriteRefusal` given to the builder: `syntax(text, format, reason, index)` of a text, `length(format, constraint, count, bound)` of every write, handed no text, and `unwritable(format, reason)` of tokens | to come | to come | to come | to come |
-| A write refused for a length | `JsonPointerConstraintException`, its `constraint()`, its `bound()` and its `count()`, the code points of the text it would have written; the `WriteRefusal`'s `length` is handed the count | to come | to come | to come | to come |
-| A value with no text: `LONE_SURROGATE` | `JsonPointerTextException`, an `IllegalArgumentException` and no `JsonPointerParserException`, whose `reason()` is `JsonPointerTextException.Reason.LONE_SURROGATE`, from `write(StringBuilder, List)` alone: `JsonPointer.of` refuses such a token, so no `JsonPointer` holds one | to come | to come | to come | to come |
+| The format of no option | `JsonPointerFormat.STANDARD`, the text form, and `JsonPointerFormat.FRAGMENT` | `STANDARD_JSON_POINTER_FORMAT`, the text form, and `FRAGMENT_JSON_POINTER_FORMAT` | to come | to come | to come |
+| A format made from options | `JsonPointerFormat.builder()`, `.form(Form.TEXT)` or `.form(Form.FRAGMENT)`, `.minLength(long)`, `.maxLength(long)`, `.readRefusal(...)`, `.writeRefusal(...)`, `.build()`, which throws `IllegalArgumentException` for options no format has | `jsonPointerFormat({ form, minLength, maxLength, readRefusal, writeRefusal })`, `form` `'TEXT'` or `'FRAGMENT'`, each option optional, which throws `RangeError`, or `TypeError` for an option of the wrong type, for options no format has | to come | to come | to come |
+| The options it holds | `form()`, `minLength()`, 0 where none was given, and `maxLength()`, the form's default where none was given | `format.options`: `form`, `minLength`, 0 where none was given, and `maxLength`, the form's default where none was given | to come | to come | to come |
+| A read that raises a refusal, of a text, a range and octets | `readJsonPointer`, `readString`, `readValue` | `read`, `readString`, `readValue`, each of a `string` or a `Uint8Array`, whole or `from` to `to` | to come | to come | to come |
+| A read that answers nothing where it refuses | `tryReadJsonPointer`, `tryReadString`, `tryReadValue`, an `Optional` | `tryRead`, `tryReadString`, `tryReadValue`, `undefined` where it refuses | to come | to come | to come |
+| A read that answers whether | `isValid` | `isValid` | to come | to come | to come |
+| Why and where a text is refused, without raising | a `ReadRefusal` given to the builder: `syntax(text, from, to, format, reason, index)` and `length(text, from, to, format, constraint, count, bound)` | a `readRefusal` given to `jsonPointerFormat`: `syntax(text, from, to, format, reason, index)` and `length(text, from, to, format, constraint, count, bound)`, each handed the very string or `Uint8Array` the read was given | to come | to come | to come |
+| A write of a value | `write(StringBuilder, JsonPointer)` | `write(pointer)`, a `string` | to come | to come | to come |
+| A write of a value into octets | `write(byte[], offset, JsonPointer)`, the index after it: UTF-8 of a pointer, ASCII of a fragment | | to come | to come | to come |
+| A write by parts | `write(StringBuilder, List<? extends CharSequence>)`, of the tokens decoded | `writeParts(tokens)`, of the tokens decoded, a `string` | to come | to come | to come |
+| A write of a text | `write(StringBuilder, String)`, of the text of the format's form as given | `writeString(text)`, of the text of the format's form as given | to come | to come | to come |
+| The check of a write | `isWritable(JsonPointer)`, `isWritable(List)`, `isWritable(CharSequence)` | `isWritable(pointer)`, `isWritableParts(tokens)`, `isWritableString(text)` | to come | to come | to come |
+| Why a write is refused, without raising | a `WriteRefusal` given to the builder: `syntax(text, format, reason, index)` of a text, `length(format, constraint, count, bound)` of every write, handed no text, and `unwritable(format, reason)` of tokens | a `writeRefusal` given to `jsonPointerFormat`: `syntax(text, format, reason, index)` of a text, `length(format, constraint, count, bound)` of every write, handed no text, and `unwritable(format, reason)` of tokens | to come | to come | to come |
+| A write refused for a length | `JsonPointerConstraintException`, its `constraint()`, its `bound()` and its `count()`, the code points of the text it would have written; the `WriteRefusal`'s `length` is handed the count | `JsonPointerConstraintError`, its `constraint`, its `bound` and its `count`, a `number` each, the code points of the text it would have written; the `writeRefusal`'s `length` is handed the count | to come | to come | to come |
+| A value with no text: `LONE_SURROGATE` | `JsonPointerTextException`, an `IllegalArgumentException` and no `JsonPointerParserException`, whose `reason()` is `JsonPointerTextException.Reason.LONE_SURROGATE`, from `write(StringBuilder, List)` alone: `JsonPointer.of` refuses such a token, so no `JsonPointer` holds one | `JsonPointerTextError`, a `RangeError` and no `JsonPointerParserError`, whose `reason` is `LONE_SURROGATE`, from `writeParts` alone: `jsonPointerFromTokens` refuses such a token, and `write` refuses a string cast to `JsonPointer` that holds one with a `TypeError`, as it refuses any string that is no pointer | to come | to come | to come |
 
 Every library's own refusal for a length carries its count beside its bound, by the family's rule.
-The Java's `JsonPointerConstraintException` does, as `count()`, and a port's reader compares a count
-through what its port carries ([`differences.md`](differences.md), Capability declarations).
+The Java's `JsonPointerConstraintException` does, as `count()`, and so does the TypeScript's
+`JsonPointerConstraintError`, as `count`. A port's reader compares a count through what its port
+carries ([`differences.md`](differences.md), Capability declarations).
 
 The Java's write of a text, `write(StringBuilder, String)`, is of its format's form: a pointer's
-text of `STANDARD`, a fragment of `FRAGMENT`. So the contract's A write of a text asks it of every
-`input` case of the case's format. A value that is no pointer, which a Go `jsontext.Pointer` can be,
-is a write of a text, and never a `value` case (the README, A value that is no pointer).
+text of `STANDARD`, a fragment of `FRAGMENT`, and so is the TypeScript's `writeString`. So the
+contract's A write of a text asks it of every `input` case of the case's format. A value that is no
+pointer, which a Go `jsontext.Pointer` can be, is a write of a text, and never a `value` case (the
+README, A value that is no pointer).
 
 ## What the host answers
 
