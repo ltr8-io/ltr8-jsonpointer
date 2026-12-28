@@ -149,11 +149,11 @@ writes take no option and are not limited; their formats are to come.
 | A write of a text | `write(StringBuilder, String)`, of the text of the format's form as given | to come | to come | to come | to come |
 | The check of a write | `isWritable(JsonPointer)`, `isWritable(List)`, `isWritable(CharSequence)` | to come | to come | to come | to come |
 | Why a write is refused, without raising | a `WriteRefusal` given to the builder: `syntax(text, format, reason, index)` of a text, `length(format, constraint, count, bound)` of every write, handed no text, and `unwritable(format, reason)` of tokens | to come | to come | to come | to come |
-| A write refused for a length | `JsonPointerConstraintException`, its `constraint()` and its `bound()`; it has no `count()` yet, and the `WriteRefusal`'s `length` is handed the count | to come | to come | to come | to come |
+| A write refused for a length | `JsonPointerConstraintException`, its `constraint()`, its `bound()` and its `count()`, the code points of the text it would have written; the `WriteRefusal`'s `length` is handed the count | to come | to come | to come | to come |
 | A value with no text: `LONE_SURROGATE` | `JsonPointerTextException`, an `IllegalArgumentException` and no `JsonPointerParserException`, whose `reason()` is `JsonPointerTextException.Reason.LONE_SURROGATE`, from `write(StringBuilder, List)` alone: `JsonPointer.of` refuses such a token, so no `JsonPointer` holds one | to come | to come | to come | to come |
 
 Every library's own refusal for a length carries its count beside its bound, by the family's rule.
-The Java's `JsonPointerConstraintException` does not yet, and a port's reader compares a count
+The Java's `JsonPointerConstraintException` does, as `count()`, and a port's reader compares a count
 through what its port carries ([`differences.md`](differences.md), Capability declarations).
 
 The Java's write of a text, `write(StringBuilder, String)`, is of its format's form: a pointer's
