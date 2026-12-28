@@ -41,9 +41,16 @@ hub's `main` at version 3, and its reader reads version 3 alone. At version 3 th
   surrogate, so its write by tokens is the one asked of a `LONE_SURROGATE` case, and its
   `JsonPointer` holds less than such a value (the README, The value). It declares neither
   `lone_surrogates` nor `LONE_SURROGATE`.
+- The TypeScript's `main`, not released, has `jsonPointerFormat`, whose writes take both options
+  and whose refusals carry the reason and the constraint as data. Its `JsonPointerConstraintError`
+  carries the count, `count`, and its refusal functions are handed it. So it would lack none of
+  `write_options`, `write_reasons` and `count` at version 3; its reader reads version 2. Its
+  `writeParts` refuses a token with a lone surrogate for `LONE_SURROGATE`, and its
+  `jsonPointerFromTokens` refuses to make a pointer of one.
 - The writes of 1.0.0 are not limited, in any port: `choice-length-limit.pointer.written.1` and
   `choice-length-limit.fragment.written.1`, written at version 2, are refused for `max_length` at
-  version 3. Every port's format is to come but the Java's, whose writes refuse them.
+  version 3. Every port's format is to come but the Java's and the TypeScript's, whose writes
+  refuse them.
 
 A port that moves its pin to version 3 states its declarations here.
 
@@ -74,13 +81,15 @@ None.
 - **A part of a larger text is read as each language reads one.** The Java takes `from` and `to`,
   and the Python `pos` and `endpos`, and an index counts from the start of the whole text. The Java
   refuses a range that is not in the text, and the Python holds it to the text, as its `re` does.
-  The Go and the Rust take a slice, whose start an index counts from. The TypeScript has no read of
-  a part.
+  The Go and the Rust take a slice, whose start an index counts from. The TypeScript's 1.0.0 has no
+  read of a part. Its `main`, not released, takes `from` and `to`, as the Java does, and an index
+  counts from the start of the whole text; a range that is not in the text is a `RangeError`.
 - **A token that has no UTF-8 is each language's own.** The Java, the TypeScript and the Python
   refuse to make a pointer of one that holds a lone surrogate, each with its host's plain error for
   a wrong argument, which carries no reason and no index. The suite asks no such making: it asks
   the write of the tokens, which gives `LONE_SURROGATE` (the README, The writer's reasons), and the
-  Java's `main` has that write, `JsonPointerFormat.write(StringBuilder, List)`. The Go's token is
+  Java's and the TypeScript's `main` have that write, not released,
+  `JsonPointerFormat.write(StringBuilder, List)` and `format.writeParts(tokens)`. The Go's token is
   bytes, and `FromTokens` and `Child` refuse one that is no UTF-8 with a `*TokenError` of
   `ReasonEncoding`. No case states a token of bytes, which no value of the suite's shape can hold:
   its refusal is no writer's reason of the suite, and the port's own tests hold it. The Rust's
@@ -95,6 +104,12 @@ None.
   fragment is the port's own, which its own tests hold (the README, A value that is no pointer).
   The Java's, the Python's and the Rust's types are made by a read or of tokens alone, and the
   TypeScript's brand refuses any other string when a program is compiled.
+- **In the TypeScript a string cast to the pointer's type may hold a lone surrogate**, which the
+  brand does not stop, and which has no UTF-8. On the TypeScript's `main`, not released,
+  `jsonPointerFragment` throws a `RangeError` for one, whose message states the index in UTF-16
+  units, as `jsonPointerFromTokens` throws for such a token, and a format's `write` throws a
+  `TypeError`, as for any string that is no pointer, where `isWritable` answers `false`. No case
+  states such a value, and the port's own tests hold it (the README, A value that is no pointer).
 - **The Go's zero `Parser` panics where it reads.** Every type there has a zero value, and this one
   reads neither a pointer nor a fragment: it is a fault of the program, and no refusal of a text. No
   other port has such a value.
@@ -106,9 +121,12 @@ None.
   - A read that answers nothing where it refuses: the Java, the TypeScript and the Python have one.
     The Go and the Rust answer an `error` and a `Result`.
   - Why and where a text is refused, without raising: the Java's 1.0.0 has a parser's refusal
-    function, and the TypeScript `jsonPointerRefusal` and `jsonPointerFragmentRefusal`. The Go and
-    the Rust answer the refusal as a value, the `error` and the `Err`. The Python has none: a caller
-    catches the `JsonPointerParserError` that `parse` raises. The Java's format on its `main`, not
-    released, hands why and where to its `ReadRefusal`, and raises what that answers.
-  - A read folded over the tokens, with no pointer made, and the text and the fragment written into
-    a caller's array: the Java alone has them.
+    function, and the TypeScript's 1.0.0 `jsonPointerRefusal` and `jsonPointerFragmentRefusal`. The
+    Go and the Rust answer the refusal as a value, the `error` and the `Err`. The Python has none: a
+    caller catches the `JsonPointerParserError` that `parse` raises. The Java's and the
+    TypeScript's formats on their `main`, not released, hand why and where to their read refusal,
+    the Java's `ReadRefusal` and the TypeScript's `readRefusal`, and raise what that answers. The
+    TypeScript's is handed the very string or `Uint8Array` the read was given.
+  - A read folded over the tokens, with no pointer made: the Java, and the TypeScript's `main`, not
+    released, as `readValue`, whose fold is given at the read.
+  - The text and the fragment written into a caller's array: the Java alone has them.
