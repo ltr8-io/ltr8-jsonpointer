@@ -15,7 +15,7 @@ those mark ([`conformance/cases/README.md`](../conformance/cases/README.md), The
 | ---- | ----------------- |
 | Java | none |
 | TypeScript | none |
-| Python | `octets`: every read takes a `str`, and none takes octets |
+| Python | none, on its `main`, not released: every read of its format takes a `str` or octets; at 1.0.0, `octets`, since every read takes a `str` and none takes octets |
 | Go | `lone_surrogates`: its text is bytes, and a lone surrogate has none in UTF-8; `ENCODING`, of a token to write: a token is bytes too, and holds no lone surrogate |
 | Rust | `lone_surrogates`: its text is UTF-8 or bytes, and neither holds one; `ENCODING`, of a token to write: a token is a `str`, which holds none |
 
@@ -49,10 +49,16 @@ asks the 4,031 cases there and skips none. At version 3 these change:
   `write_options`, `write_reasons` and `count`, and declares none of them. Its `writeParts` refuses
   a token with a lone surrogate for `LONE_SURROGATE`, and its `jsonPointerFromTokens` refuses to
   make a pointer of one. It declares neither `lone_surrogates` nor `LONE_SURROGATE`.
+- The Python's `main`, not released, has `JsonPointerFormat`, whose writes take both options and
+  whose refusals carry the reason and the constraint as data. Its `JsonPointerConstraintError`
+  carries the count, `count`, the last of its `args`, and its refusals are handed it. So it lacks
+  none of `write_options`, `write_reasons` and `count`. Its `write_value` refuses a token with a
+  lone surrogate for `LONE_SURROGATE`, a `JsonPointerTextError`, and `JsonPointer(tokens)` refuses
+  to make a pointer of one. It lacks neither `lone_surrogates` nor `LONE_SURROGATE`.
 - The writes of 1.0.0 are not limited, in any port: `choice-length-limit.pointer.written.1` and
   `choice-length-limit.fragment.written.1`, written at version 2, are refused for `max_length` at
-  version 3. Every port's format is to come but the Java's and the TypeScript's, whose writes
-  refuse them.
+  version 3. Every port's format is to come but the Java's, the TypeScript's and the Python's,
+  whose writes refuse them.
 
 A port that moves its pin to version 3 states its declarations here.
 
@@ -74,12 +80,14 @@ None.
   `ArrayIndex` answers 0 and `false`. Each is its host's idiom for no value, and the suite states no
   value for such a token.
 - **What a text is differs, and with it what an index counts.** The Java and the TypeScript read a
-  text, whose index counts UTF-16 units, and octets, whose index counts octets. The Python reads a
-  `str` and no octets, and counts code points. The Go and the Rust have one read of a text and of
-  octets, and count bytes. The number is the same in each where every character before the index is
-  ASCII, as it always is in a fragment. In a pointer's text a character beyond ASCII may stand
-  before it: `/é~` is refused for `ESCAPE` at 2 in code points and in UTF-16 units, and at 3 in
-  octets. A character beyond U+FFFF is one code point, two UTF-16 units and four octets.
+  text, whose index counts UTF-16 units, and octets, whose index counts octets. The Python's 1.0.0
+  reads a `str` and no octets, and counts code points; its `main`, not released, reads a `str`,
+  whose index counts code points, and octets, whose index counts octets. The Go and the Rust have
+  one read of a text and of octets, and count bytes. The number is the same in each where every
+  character before the index is ASCII, as it always is in a fragment. In a pointer's text a
+  character beyond ASCII may stand before it: `/é~` is refused for `ESCAPE` at 2 in code points and
+  in UTF-16 units, and at 3 in octets. A character beyond U+FFFF is one code point, two UTF-16 units
+  and four octets.
 - **A part of a larger text is read as each language reads one.** The Java takes `from` and `to`,
   and the Python `pos` and `endpos`, and an index counts from the start of the whole text. The Java
   refuses a range that is not in the text, and the Python holds it to the text, as its `re` does.
@@ -88,15 +96,16 @@ None.
   counts from the start of the whole text; a range that is not in the text is a `RangeError`.
 - **A token that has no UTF-8 is each language's own.** The Java, the TypeScript and the Python
   refuse to make a pointer of one that holds a lone surrogate, each with its host's plain error for
-  a wrong argument, which carries no reason and no index. The suite asks no such making: it asks
-  the write of the tokens, which gives `LONE_SURROGATE` (the README, The writer's reasons), and the
-  Java's and the TypeScript's `main` have that write, not released,
-  `JsonPointerFormat.write(StringBuilder, List)` and `format.writeParts(tokens)`. The Go's token is
-  bytes, and `FromTokens` and `Child` refuse one that is no UTF-8 with a `*TokenError` of
-  `ReasonEncoding`. No case states a token of bytes, which no value of the suite's shape can hold:
-  its refusal is no writer's reason of the suite, and the port's own tests hold it. The Rust's
-  token is a `str`, which is UTF-8, so `from_tokens` and `child` refuse nothing. `ENCODING` is
-  still a reason of the reads of both, of octets and of a fragment whose octets are no UTF-8.
+  a wrong argument, which carries no reason and no index. The suite asks no such making: it asks the
+  write of the tokens, which gives `LONE_SURROGATE` (the README, The writer's reasons), and the
+  Java's, the TypeScript's and the Python's `main` have that write, not released,
+  `JsonPointerFormat.write(StringBuilder, List)`, `format.writeParts(tokens)` and
+  `JsonPointerFormat.write_value(tokens)`. The Go's token is bytes, and `FromTokens` and `Child`
+  refuse one that is no UTF-8 with a `*TokenError` of `ReasonEncoding`. No case states a token of
+  bytes, which no value of the suite's shape can hold: its refusal is no writer's reason of the
+  suite, and the port's own tests hold it. The Rust's token is a `str`, which is UTF-8, so
+  `from_tokens` and `child` refuse nothing. `ENCODING` is still a reason of the reads of both, of
+  octets and of a fragment whose octets are no UTF-8.
 - **In the Go a value of the pointer's type may be no pointer.** The type is the standard library's
   `jsontext.Pointer`, a string that a conversion makes of any text. Its methods judge nothing:
   `Tokens` of `abc` is the one token `abc`. `Child` and `Fragment` judge their pointer first, and
@@ -124,11 +133,14 @@ None.
     The Go and the Rust answer an `error` and a `Result`.
   - Why and where a text is refused, without raising: the Java's 1.0.0 has a parser's refusal
     function, and the TypeScript's 1.0.0 `jsonPointerRefusal` and `jsonPointerFragmentRefusal`. The
-    Go and the Rust answer the refusal as a value, the `error` and the `Err`. The Python has none: a
-    caller catches the `JsonPointerParserError` that `parse` raises. The Java's and the
-    TypeScript's formats on their `main`, not released, hand why and where to their read refusal,
-    the Java's `ReadRefusal` and the TypeScript's `readRefusal`, and raise what that answers. The
-    TypeScript's is handed the very string or `Uint8Array` the read was given.
-  - A read folded over the tokens, with no pointer made: the Java, and the TypeScript's `main`, not
-    released, as `readValue`, whose fold is given at the read.
+    Go and the Rust answer the refusal as a value, the `error` and the `Err`. The Python's 1.0.0
+    has none: a caller catches the `JsonPointerParserError` that `parse` raises. The Java's, the
+    TypeScript's and the Python's formats on their `main`, not released, hand why and where to
+    their read refusal, the Java's `ReadRefusal`, the TypeScript's `readRefusal` and the Python's
+    `read_refusal`, a `JsonPointerFormat.ReadRefusal`, and raise what that answers. The
+    TypeScript's is handed the very string or `Uint8Array` the read was given, and the Python's the
+    very `str` or octets.
+  - A read folded over the tokens, with no pointer made: the Java, the TypeScript's `main`, not
+    released, as `readValue`, and the Python's `main`, not released, as `read_value`, the fold of
+    each given at the read.
   - The text and the fragment written into a caller's array: the Java alone has them.
