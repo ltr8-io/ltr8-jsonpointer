@@ -37,9 +37,10 @@ hub's `main` at version 3, and its reader reads version 3 alone. At version 3 th
   whose refusals carry the reason and the constraint as data, so it lacks neither `write_options`
   nor `write_reasons`. Its `JsonPointerConstraintException` carries the count, `count()`, as the
   family's rule asks of every library's own refusal for a length, and its refusal functions are
-  handed it, so it lacks no `count` either. Its `JsonPointer.of` refuses a token with a lone surrogate, so its write by tokens is the one
-  asked of a `LONE_SURROGATE` case, and its `JsonPointer` holds less than such a value (the README,
-  The value). It declares neither `lone_surrogates` nor `LONE_SURROGATE`.
+  handed it, so it lacks no `count` either. Its `JsonPointer.of` refuses a token with a lone
+  surrogate, so its write by tokens is the one asked of a `LONE_SURROGATE` case, and its
+  `JsonPointer` holds less than such a value (the README, The value). It declares neither
+  `lone_surrogates` nor `LONE_SURROGATE`.
 - The writes of 1.0.0 are not limited, in any port: `choice-length-limit.pointer.written.1` and
   `choice-length-limit.fragment.written.1`, written at version 2, are refused for `max_length` at
   version 3. Every port's format is to come but the Java's, whose writes refuse them.
