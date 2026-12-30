@@ -262,8 +262,8 @@ versions.
   converting it to an `int`: 4294967296 converted to an `int` of 32 bits is 0, the first element.
 - **A fragment is judged as it was written, and not as `net/url` writes it again.** `url.Parse`
   takes the `/^` that `ParseFragment`, and on the port's `main` `StandardFragment.Parse`, refuses,
-  and `EscapedFragment` then writes `/%5E`, which is
-  read. The text to judge is `RawFragment`, or `EscapedFragment()` where that is empty.
+  and `EscapedFragment` then writes `/%5E`, which is read. The text to judge is `RawFragment`, or
+  `EscapedFragment()` where that is empty.
 - The package is `jsonpointer`, in the module `ltr8.io/jsonpointer`.
 
 **A pointer in Go is `jsontext.Pointer`**, of `encoding/json/jsontext`, a `string` by another name,
