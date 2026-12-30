@@ -130,8 +130,8 @@ None.
   it is a fault of the program, and no refusal of a text. No other port has such a value.
 - **In the Go a read may answer the caller's own text**, where the text is the pointer's: a format's
   `Parse` of a pointer's text, and of a fragment that holds no `%`. One read from a part of a larger
-  text keeps the larger text in memory. The Java and the Python hold the caller's string where they read the
-  whole of one, and copy a part, so they keep no larger text. The Rust copies.
+  text keeps the larger text in memory. The Java and the Python hold the caller's string where they
+  read the whole of one, and copy a part, so they keep no larger text. The Rust copies.
 - **Some entry points are not in every port**, and no answer of the suite needs one.
   - A read that answers nothing where it refuses: the Java, the TypeScript and the Python have one.
     At 1.0.0 the Go and the Rust answer an `error` and a `Result` alone. On their `main`, not
