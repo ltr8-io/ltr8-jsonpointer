@@ -15,12 +15,13 @@ website's source. The manager does not edit the website: what the website should
 here.
 
 Every port has released 1.0.0, on 2026-12-17. The conformance suite's stated cases are written, in
-`conformance/cases/`, to version 3 of the case format, and each port's own test asks them. Each
-port reads the suite at a commit it pins. The Java's and the TypeScript's pins, on their `main`, not
-released, hold the suite at version 3, the TypeScript's at `ed7d53d` since
-ltr8-io/ltr8-jsonpointer-typescript#21. Every other port's pin holds it at version 2: a port's
-reader moves to version 3 when it moves its pin. The comparison of ports is not written.
-`docs/surface.md` gives each question and its name in each port.
+`conformance/cases/`, to version 3 of the case format, and each port's own test asks them. On
+every port's `main`, not released, a format stands in place of the parser of 1.0.0. Each port
+reads the suite at a commit it pins. Every port's pin, on its `main`, is `2c12bae`, which holds the
+suite at version 3, and every port's reader reads version 3 alone. The Java and the TypeScript
+each have a reader of their own. The Python, the Go and the Rust read the suite with the reader
+their language shares across the ltr8 libraries, with an adapter of the port's own. The comparison
+of ports is not written. `docs/surface.md` gives each question and its name in each port.
 
 What the library answers is what the stated cases state, and `docs/surface.md` names each question
 in each port. A change to either is a proposal, and an issue here.
