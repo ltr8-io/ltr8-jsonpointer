@@ -877,8 +877,9 @@ A write refuses a value that no text of its form spells, for this reason, and na
 `LONE_SURROGATE` is a writer's alone: no read gives it. A read of a text that holds a lone surrogate
 refuses it for `ENCODING`, a reason of a read, at the surrogate; a token to write that holds one is
 refused for `LONE_SURROGATE`, with the port's refusal for a value it cannot write, which
-[`../../docs/surface.md`](../../docs/surface.md) names. The name is the Java's, of its
-`JsonPointerTextException.Reason`.
+[`../../docs/surface.md`](../../docs/surface.md) names. The Java's
+`JsonPointerTextException.Reason`, and the `reason` of the TypeScript's and the Python's
+`JsonPointerTextError`, give it by this name.
 
 It is judged first, before the lengths, whatever the case's options (the contract's The rule of a
 write): a value with no text has no length to judge. `choice-lone-surrogates.pointer-value-first`

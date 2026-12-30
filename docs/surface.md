@@ -6,9 +6,9 @@ point. A name a port adds or changes is added or changed here in the same change
 first version its names are free; after it, a rename is a major version.
 
 The names are those of each port's 1.0.0. What goes with the names of the Python, the Go and the
-Rust is below, under Beside the names. The Java's, the TypeScript's and the Python's `main`, not
-released, hold a format in place of their parser, the Java's and the Python's `JsonPointerFormat`
-and the TypeScript's `jsonPointerFormat`, whose names are under A write and the formats, below.
+Rust is below, under Beside the names. Every port's `main`, not released, holds a format in place
+of its parser, the Java's, the Python's and the Rust's `JsonPointerFormat`, the TypeScript's
+`jsonPointerFormat` and the Go's `Format`, whose names are under A write and the formats, below.
 
 The conformance contract's entry points are among the rows. The two options are on a text and not on
 a value, so no port judges a value by them: they hold the text a read reads and the text a write
@@ -133,40 +133,41 @@ agree with its format of no option; the owner has not ruled on it. The README, T
 each port's. So `choice-length-limit.pointer.written.1` and `choice-length-limit.fragment.written.1`
 are asked of the format's write, which refuses them by default.
 
-The Java's, the TypeScript's and the Python's `main` have them, not released, the TypeScript's
-since ltr8-io/ltr8-jsonpointer-typescript#20 and the Python's since
-ltr8-io/ltr8-jsonpointer-python#13. The Go's and the Rust's `main` hold the parsers of 1.0.0, whose
-writes take no option and are not limited; their formats are to come.
+Every port's `main` has them, not released, the TypeScript's since
+ltr8-io/ltr8-jsonpointer-typescript#20 and the Python's since ltr8-io/ltr8-jsonpointer-python#13.
+The writes of 1.0.0 take no option and are not limited.
 
-| Question | Java, on its `main`, not released | TypeScript, on its `main`, not released | Python, on its `main`, not released | Go | Rust |
+| Question | Java, on its `main`, not released | TypeScript, on its `main`, not released | Python, on its `main`, not released | Go, on its `main`, not released | Rust, on its `main`, not released |
 | -------- | ---- | ---------- | --- | --- | --- |
-| The format of no option | `JsonPointerFormat.STANDARD`, the text form, and `JsonPointerFormat.FRAGMENT` | `STANDARD_JSON_POINTER_FORMAT`, the text form, and `FRAGMENT_JSON_POINTER_FORMAT` | `JsonPointerFormat.STANDARD`, the text form, and `JsonPointerFormat.FRAGMENT` | to come | to come |
-| A format made from options | `JsonPointerFormat.builder()`, `.form(Form.TEXT)` or `.form(Form.FRAGMENT)`, `.minLength(long)`, `.maxLength(long)`, `.readRefusal(...)`, `.writeRefusal(...)`, `.build()`, which throws `IllegalArgumentException` for options no format has | `jsonPointerFormat({ form, minLength, maxLength, readRefusal, writeRefusal })`, `form` `'TEXT'` or `'FRAGMENT'`, each option optional, which throws `RangeError`, or `TypeError` for an option of the wrong type, for options no format has | `JsonPointerFormat(form=..., max_length=..., min_length=..., read_refusal=..., write_refusal=...)`, each by keyword and each optional, `form` `'text'` or `'fragment'`, which raises `ValueError`, or `TypeError` for an option of the wrong type, for options no format has | to come | to come |
-| The options it holds | `form()`, `minLength()`, 0 where none was given, and `maxLength()`, the form's default where none was given | `format.options`: `form`, `minLength`, 0 where none was given, and `maxLength`, the form's default where none was given | `fmt.form`, `fmt.min_length`, 0 where none was given, and `fmt.max_length`, the form's default where none was given | to come | to come |
-| A read that raises a refusal, of a text, a range and octets | `readJsonPointer`, `readString`, `readValue` | `read`, `readString`, `readValue`, each of a `string` or a `Uint8Array`, whole or `from` to `to` | `read`, `read_str`, `read_value`, each of a `str` or octets, whole or `pos` to `endpos` | to come | to come |
-| A read that answers nothing where it refuses | `tryReadJsonPointer`, `tryReadString`, `tryReadValue`, an `Optional` | `tryRead`, `tryReadString`, `tryReadValue`, `undefined` where it refuses | `try_read`, `try_read_str`, `try_read_value`, `None` where it refuses | to come | to come |
-| A read that answers whether | `isValid` | `isValid` | `is_valid` | to come | to come |
-| Why and where a text is refused, without raising | a `ReadRefusal` given to the builder: `syntax(text, from, to, format, reason, index)` and `length(text, from, to, format, constraint, count, bound)` | a `readRefusal` given to `jsonPointerFormat`: `syntax(text, from, to, format, reason, index)` and `length(text, from, to, format, constraint, count, bound)`, each handed the very string or `Uint8Array` the read was given | a `JsonPointerFormat.ReadRefusal` given as `read_refusal`: `syntax(text, pos, endpos, fmt, reason, index)` and `length(text, pos, endpos, fmt, constraint, count, bound)`, each handed the very `str` or octets the read was given | to come | to come |
-| A write of a value | `write(StringBuilder, JsonPointer)` | `write(pointer)`, a `string` | `write(pointer)`, a `str` | to come | to come |
-| A write of a value into octets | `write(byte[], offset, JsonPointer)`, the index after it: UTF-8 of a pointer, ASCII of a fragment | | | to come | to come |
-| A write by parts | `write(StringBuilder, List<? extends CharSequence>)`, of the tokens decoded | `writeParts(tokens)`, of the tokens decoded, a `string` | `write_value(tokens)`, of the tokens decoded, a `str` | to come | to come |
-| A write of a text | `write(StringBuilder, String)`, of the text of the format's form as given | `writeString(text)`, of the text of the format's form as given | `write_str(text)`, of the text of the format's form as given | to come | to come |
-| The check of a write | `isWritable(JsonPointer)`, `isWritable(List)`, `isWritable(CharSequence)` | `isWritable(pointer)`, `isWritableParts(tokens)`, `isWritableString(text)` | `is_writable(pointer)`, `is_writable_value(tokens)`, `is_writable_str(text)` | to come | to come |
-| Why a write is refused, without raising | a `WriteRefusal` given to the builder: `syntax(text, format, reason, index)` of a text, `length(format, constraint, count, bound)` of every write, handed no text, and `unwritable(format, reason)` of tokens | a `writeRefusal` given to `jsonPointerFormat`: `syntax(text, format, reason, index)` of a text, `length(format, constraint, count, bound)` of every write, handed no text, and `unwritable(format, reason)` of tokens | a `JsonPointerFormat.WriteRefusal` given as `write_refusal`: `syntax(text, fmt, reason, index)` of a text, `length(fmt, constraint, count, bound)` of every write, handed no text, and `unwritable(fmt, reason)` of tokens | to come | to come |
-| A write refused for a length | `JsonPointerConstraintException`, its `constraint()`, its `bound()` and its `count()`, the code points of the text it would have written; the `WriteRefusal`'s `length` is handed the count | `JsonPointerConstraintError`, its `constraint`, its `bound` and its `count`, a `number` each, the code points of the text it would have written; the `writeRefusal`'s `length` is handed the count | `JsonPointerConstraintError`, its `constraint`, its `bound` and its `count`, an `int` each, the code points of the text it would have written, the last of its `args`; the `WriteRefusal`'s `length` is handed the count | to come | to come |
-| A value with no text: `LONE_SURROGATE` | `JsonPointerTextException`, an `IllegalArgumentException` and no `JsonPointerParserException`, whose `reason()` is `JsonPointerTextException.Reason.LONE_SURROGATE`, from `write(StringBuilder, List)` alone: `JsonPointer.of` refuses such a token, so no `JsonPointer` holds one | `JsonPointerTextError`, a `RangeError` and no `JsonPointerParserError`, whose `reason` is `LONE_SURROGATE`, from `writeParts` alone: `jsonPointerFromTokens` refuses such a token, and `write` refuses a string cast to `JsonPointer` that holds one with a `TypeError`, as it refuses any string that is no pointer | `JsonPointerTextError`, a `ValueError` and no `JsonPointerParserError`, whose `reason` is `'LONE_SURROGATE'`, from `write_value` alone: `JsonPointer(tokens)` refuses such a token with a plain `ValueError`, so no `JsonPointer` holds one | to come | to come |
+| The format of no option | `JsonPointerFormat.STANDARD`, the text form, and `JsonPointerFormat.FRAGMENT` | `STANDARD_JSON_POINTER_FORMAT`, the text form, and `FRAGMENT_JSON_POINTER_FORMAT` | `JsonPointerFormat.STANDARD`, the text form, and `JsonPointerFormat.FRAGMENT` | `Standard`, the text form, and `StandardFragment` | `JsonPointerFormat::STANDARD`, the text form, and `JsonPointerFormat::FRAGMENT` |
+| A format made from options | `JsonPointerFormat.builder()`, `.form(Form.TEXT)` or `.form(Form.FRAGMENT)`, `.minLength(long)`, `.maxLength(long)`, `.readRefusal(...)`, `.writeRefusal(...)`, `.build()`, which throws `IllegalArgumentException` for options no format has | `jsonPointerFormat({ form, minLength, maxLength, readRefusal, writeRefusal })`, `form` `'TEXT'` or `'FRAGMENT'`, each option optional, which throws `RangeError`, or `TypeError` for an option of the wrong type, for options no format has | `JsonPointerFormat(form=..., max_length=..., min_length=..., read_refusal=..., write_refusal=...)`, each by keyword and each optional, `form` `'text'` or `'fragment'`, which raises `ValueError`, or `TypeError` for an option of the wrong type, for options no format has | `NewFormat(Options{Form, MinLength, MaxLength, ReadRefusal, WriteRefusal})`, a `*Format` and an `error`, each field optional, `Form` `FormText` or `FormFragment` and a length a `*int64`; the `error` is of options no format has, and the `*Format` beside it is nil | `JsonPointerFormat::builder()`, `.form(Form::Text)` or `.form(Form::Fragment)`, `.min_length(u64)`, `.max_length(u64)`, `.build()`, a `Result` whose `BuildError` is of options no format has; each is `const` |
+| The options it holds | `form()`, `minLength()`, 0 where none was given, and `maxLength()`, the form's default where none was given | `format.options`: `form`, `minLength`, 0 where none was given, and `maxLength`, the form's default where none was given | `fmt.form`, `fmt.min_length`, 0 where none was given, and `fmt.max_length`, the form's default where none was given | `f.Form()`, `f.MinLength()`, 0 where none was given, and `f.MaxLength()`, the form's default where none was given | `form()`, `min_length()`, 0 where none was given, and `max_length()`, the form's default where none was given |
+| A read that raises a refusal, of a text, a range and octets | `readJsonPointer`, `readString`, `readValue` | `read`, `readString`, `readValue`, each of a `string` or a `Uint8Array`, whole or `from` to `to` | `read`, `read_str`, `read_value`, each of a `str` or octets, whole or `pos` to `endpos` | `Parse`, `ParseString`, and the package's `ParseValue(f, ...)`, each of a `string`, with `Range` of a range of one and `Bytes` of a range of a `[]byte`: an `error` beside the answer | `read`, `read_str`, `read_value`, each of a `str` or octets, a slice where it is a range: a `Result` |
+| A read that answers nothing where it refuses | `tryReadJsonPointer`, `tryReadString`, `tryReadValue`, an `Optional` | `tryRead`, `tryReadString`, `tryReadValue`, `undefined` where it refuses | `try_read`, `try_read_str`, `try_read_value`, `None` where it refuses | `TryParse`, `TryParseString`, `TryParseValue`, with their `Range` and `Bytes`, `false` where it refuses | `try_read`, `try_read_str`, `try_read_value`, `None` where it refuses |
+| A read that answers whether | `isValid` | `isValid` | `is_valid` | `Valid`, `ValidRange`, `ValidBytes` | `is_valid` |
+| Why and where a text is refused, without raising | a `ReadRefusal` given to the builder: `syntax(text, from, to, format, reason, index)` and `length(text, from, to, format, constraint, count, bound)` | a `readRefusal` given to `jsonPointerFormat`: `syntax(text, from, to, format, reason, index)` and `length(text, from, to, format, constraint, count, bound)`, each handed the very string or `Uint8Array` the read was given | a `JsonPointerFormat.ReadRefusal` given as `read_refusal`: `syntax(text, pos, endpos, fmt, reason, index)` and `length(text, pos, endpos, fmt, constraint, count, bound)`, each handed the very `str` or octets the read was given | a `ReadRefusal` given in `Options`: `Syntax(text, from, to, f, reason, index)` and `Length(text, from, to, f, constraint, count, bound)`, each handed the very `string` the read was given, or of a `[]byte` a new string of the array to the range's end | the `Err` of every read, of which a caller makes its own error with `map_err` |
+| A write of a value | `write(StringBuilder, JsonPointer)` | `write(pointer)`, a `string` | `write(pointer)`, a `str` | `Append(dst, pointer)`, a `[]byte` and an `error` | `write(sink, &pointer)`, to a `String` or a `Vec<u8>`, a `Result` |
+| A write of a value into octets | `write(byte[], offset, JsonPointer)`, the index after it: UTF-8 of a pointer, ASCII of a fragment | | | `Append(dst, pointer)` itself: UTF-8 of a pointer, ASCII of a fragment | `write` to a `Vec<u8>`: UTF-8 of a pointer, ASCII of a fragment |
+| A write by parts | `write(StringBuilder, List<? extends CharSequence>)`, of the tokens decoded | `writeParts(tokens)`, of the tokens decoded, a `string` | `write_value(tokens)`, of the tokens decoded, a `str` | `AppendTokens(dst, tokens)`, of the tokens decoded | `write_parts(sink, &tokens)`, of the tokens decoded |
+| A write of a text | `write(StringBuilder, String)`, of the text of the format's form as given | `writeString(text)`, of the text of the format's form as given | `write_str(text)`, of the text of the format's form as given | `AppendString(dst, text)`, of the text of the format's form as given | `write_str(sink, text)`, of the text of the format's form as given |
+| The check of a write | `isWritable(JsonPointer)`, `isWritable(List)`, `isWritable(CharSequence)` | `isWritable(pointer)`, `isWritableParts(tokens)`, `isWritableString(text)` | `is_writable(pointer)`, `is_writable_value(tokens)`, `is_writable_str(text)` | `Writable(pointer)`, `WritableTokens(tokens)`, `WritableString(text)` | `is_writable(&pointer)`, `is_writable_parts(&tokens)`, `is_writable_str(text)` |
+| Why a write is refused, without raising | a `WriteRefusal` given to the builder: `syntax(text, format, reason, index)` of a text, `length(format, constraint, count, bound)` of every write, handed no text, and `unwritable(format, reason)` of tokens | a `writeRefusal` given to `jsonPointerFormat`: `syntax(text, format, reason, index)` of a text, `length(format, constraint, count, bound)` of every write, handed no text, and `unwritable(format, reason)` of tokens | a `JsonPointerFormat.WriteRefusal` given as `write_refusal`: `syntax(text, fmt, reason, index)` of a text, `length(fmt, constraint, count, bound)` of every write, handed no text, and `unwritable(fmt, reason)` of tokens | a `WriteRefusal` given in `Options`: `Syntax(text, f, reason, index)` of a text and of a value that is no pointer, `Length(f, constraint, count, bound)` of every write, handed no text, and `Unwritable(f, reason, token)` of tokens | the `Err` of every write |
+| A write refused for a length | `JsonPointerConstraintException`, its `constraint()`, its `bound()` and its `count()`, the code points of the text it would have written; the `WriteRefusal`'s `length` is handed the count | `JsonPointerConstraintError`, its `constraint`, its `bound` and its `count`, a `number` each, the code points of the text it would have written; the `writeRefusal`'s `length` is handed the count | `JsonPointerConstraintError`, its `constraint`, its `bound` and its `count`, an `int` each, the code points of the text it would have written, the last of its `args`; the `WriteRefusal`'s `length` is handed the count | `*ConstraintError`, its `Constraint`, its `Bound` and its `Count`, an `int64` each, the code points of the text it would have written; the `WriteRefusal`'s `Length` is handed the count | `JsonPointerParserError::Length`, its `constraint`, its `bound` and its `count`, a `u64` each, the code points of the text it would have written |
+| A value with no text: `LONE_SURROGATE` | `JsonPointerTextException`, an `IllegalArgumentException` and no `JsonPointerParserException`, whose `reason()` is `JsonPointerTextException.Reason.LONE_SURROGATE`, from `write(StringBuilder, List)` alone: `JsonPointer.of` refuses such a token, so no `JsonPointer` holds one | `JsonPointerTextError`, a `RangeError` and no `JsonPointerParserError`, whose `reason` is `LONE_SURROGATE`, from `writeParts` alone: `jsonPointerFromTokens` refuses such a token, and `write` refuses a string cast to `JsonPointer` that holds one with a `TypeError`, as it refuses any string that is no pointer | `JsonPointerTextError`, a `ValueError` and no `JsonPointerParserError`, whose `reason` is `'LONE_SURROGATE'`, from `write_value` alone: `JsonPointer(tokens)` refuses such a token with a plain `ValueError`, so no `JsonPointer` holds one | none: a token is bytes, and holds no lone surrogate. `AppendTokens` refuses a token that is no UTF-8 with a `*TokenError` of `TokenReasonEncoding`, which no case states | none: a token is a `str`, which holds no lone surrogate |
 
 Every library's own refusal for a length carries its count beside its bound, by the family's rule.
 The Java's `JsonPointerConstraintException` does, as `count()`, and so do the TypeScript's
-`JsonPointerConstraintError`, as `count`, and the Python's, on its `main`, as `count`, the last of
-its `args`. A port's reader compares a count through what its port carries
-([`differences.md`](differences.md), Capability declarations).
+`JsonPointerConstraintError`, as `count`, and, on their `main`, the Python's, as `count`, the last
+of its `args`, the Go's `*ConstraintError`, as `Count`, and the Rust's
+`JsonPointerParserError::Length`, as `count`. A port's reader compares a count through what its
+port carries ([`differences.md`](differences.md), Capability declarations).
 
 The Java's write of a text, `write(StringBuilder, String)`, is of its format's form: a pointer's
-text of `STANDARD`, a fragment of `FRAGMENT`, and so are the TypeScript's `writeString` and the
-Python's `write_str`. So the contract's A write of a text asks it of every `input` case of the
-case's format. A value that is no pointer, which a Go `jsontext.Pointer` can be, is a write of a
-text, and never a `value` case (the README, A value that is no pointer).
+text of `STANDARD`, a fragment of `FRAGMENT`, and so are the TypeScript's `writeString`, the
+Python's `write_str`, the Go's `AppendString` and the Rust's `write_str`. So the contract's A
+write of a text asks it of every `input` case of the case's format. A value that is no pointer,
+which a Go `jsontext.Pointer` can be, is a write of a text, and never a `value` case (the README, A
+value that is no pointer).
 
 ## What the host answers
 
@@ -235,25 +236,34 @@ versions.
 
 **The Go.**
 
-- A text is a `string`, which holds any bytes, and an index counts bytes. One read serves a text and
-  its octets. The port asks the cases of `octets`, and declares that it lacks `lone_surrogates` and
-  `ENCODING`.
-- A token is a `string` too, so `FromTokens` and `Child` can be given what is no UTF-8. They refuse
-  it, for `ENCODING`, with a `*TokenError`: it says which token, or -1 for the one token of `Child`,
-  and has no index of a text.
-- An option is a `*int`, unset where it is `nil`, since a `max_length` of 0 is one that a caller
-  sets. Go writes one as `new(64)`.
+- A text is a `string`, which holds any bytes, and an index counts bytes. At 1.0.0 one read serves
+  a text and its octets; on the port's `main`, not released, a format reads a `string` and a range
+  of a `[]byte`, `ParseBytes` and the reads beside it. The port asks the cases of `octets`, and
+  declares that it lacks `lone_surrogates` and `LONE_SURROGATE`, where at 1.0.0 it declared
+  `lone_surrogates` and the writer's `ENCODING`.
+- A token is a `string` too, so `FromTokens` and `Child` can be given what is no UTF-8, and so can a
+  format's `AppendTokens` on the port's `main`. They refuse it, for `ENCODING`, with a
+  `*TokenError`: it says which token, or -1 for the one token of `Child`, and has no index of a
+  text. On the port's `main` its `Reason` is the `TokenReason` `TokenReasonEncoding`, and at 1.0.0
+  the `Reason` `ReasonEncoding`.
+- An option is a pointer, unset where it is `nil`, since a `max_length` of 0 is one that a caller
+  sets. At 1.0.0 it is a `*int`, which Go writes as `new(64)`; on the port's `main` it is a
+  `*int64`, written `new(int64(64))`.
 - **The zero `Parser` panics where it reads**: it reads neither a pointer nor a fragment. It is also
   what stands beside the `error` of `NewParser` and `NewFragmentParser`, so a caller who ignores
-  that error meets the panic. Two parsers cannot be compared with `==`, which does not compile.
+  that error meets the panic. Two parsers cannot be compared with `==`, which does not compile. On
+  the port's `main` the zero `Format` panics where it is used, `NewFormat` answers a nil `*Format`
+  beside its `error`, and two `Format` values cannot be compared with `==`, which does not compile.
 - **A read may answer the caller's own text.** `Parse` does, and so does `ParseFragment` of a
-  fragment that holds no `%`, and `Fragment` of a pointer with nothing to encode. One made from a
-  part of a larger text keeps the larger text in memory, and `strings.Clone` of the part frees it.
+  fragment that holds no `%`, and on the port's `main` a format's `Parse` of either, and `Fragment`
+  of a pointer with nothing to encode. One made from a part of a larger text keeps the larger text
+  in memory, and `strings.Clone` of the part frees it.
 - `ArrayIndex` gives an `int64`, so a caller compares it with the length of the array before
   converting it to an `int`: 4294967296 converted to an `int` of 32 bits is 0, the first element.
 - **A fragment is judged as it was written, and not as `net/url` writes it again.** `url.Parse`
-  takes the `/^` that `ParseFragment` refuses, and `EscapedFragment` then writes `/%5E`, which is
-  read. The text to judge is `RawFragment`, or `EscapedFragment()` where that is empty.
+  takes the `/^` that `ParseFragment`, and on the port's `main` `StandardFragment.Parse`, refuses,
+  and `EscapedFragment` then writes `/%5E`, which is read. The text to judge is `RawFragment`, or
+  `EscapedFragment()` where that is empty.
 - The package is `jsonpointer`, in the module `ltr8.io/jsonpointer`.
 
 **A pointer in Go is `jsontext.Pointer`**, of `encoding/json/jsontext`, a `string` by another name,
@@ -281,14 +291,15 @@ these, and its own tests hold them, since no case states one:
 
 | Asked of a value that is no pointer | Answer |
 | --- | --- |
-| `Parse`, `ParseFragment`, `FromTokens` | none is given a pointer, and what each answers with no `error` is always one |
+| `Parse`, `ParseFragment`, `FromTokens`, and on the port's `main` a format's reads | none is given a pointer, and what each answers with no `error` is always one |
 | `Child(pointer, token)` | refused with the `*SyntaxError` of the pointer's text, its reason and its index; the pointer is judged before the token |
 | `Fragment(pointer)` | refused with the same `*SyntaxError` |
-| `Parse(string(pointer))`, `Valid(string(pointer))` | what they answer of any text: this is how a caller judges a value, and the host's `IsValid` judges one longer than the default |
+| a format's `Append(dst, pointer)`, on the port's `main` | refused as the format's read would refuse the text it would write: a `*SyntaxError` at the fault in that text, of a fragment the `%` where an octet is encoded |
+| `Parse(string(pointer))`, `Valid(string(pointer))`, and on the port's `main` `Standard.Parse` and `Standard.Valid` of it | what they answer of any text: this is how a caller judges a value, and the host's `IsValid` judges one longer than the default |
 | `IsArrayIndex`, `ArrayIndex`, `IsAfterLast` | each is given a token and not a pointer, and refuses nothing |
 
-`Child` and `Fragment` judge the form alone. They hold no length, as no writer does: a pointer
-longer than the default is written in full.
+`Child` and `Fragment` judge the form alone. They hold no length, as no writer outside a format
+does: a pointer longer than the default is written in full.
 
 The host's methods refuse nothing, and the port's documentation says so. `Tokens` of `abc` is the
 one token `abc`, and of `/~2` the one token `~2`. `AppendToken` of `abc` gives another value that is
@@ -299,19 +310,24 @@ pointer to another member. So `Parse` is given the text itself where the caller 
 **The Rust.**
 
 - A text is anything that gives its bytes, a `str` or bytes that may be no UTF-8, and an index
-  counts bytes. One read serves both. The port asks the cases of `octets`.
+  counts bytes. One read serves both, at 1.0.0 and in a format on the port's `main`. The port asks
+  the cases of `octets`.
 - A read of a `str` never refuses it for `Encoding`, since a `str` is UTF-8. A read of bytes does,
   and so does a read of a fragment, whose percent-encoded octets may be no UTF-8. The port judges
   them through ltr8-unicode-units, which agrees with the host's.
-- A token is a `str` too. So the making of a pointer refuses nothing, and the port declares that it
-  lacks `lone_surrogates` and the writer's `ENCODING`.
+- A token is a `str` too. So the making of a pointer refuses nothing, and neither does a format's
+  `write_parts` for a token, on the port's `main`. The port declares that it lacks
+  `lone_surrogates` and `LONE_SURROGATE`, where at 1.0.0 it declared `lone_surrogates` and the
+  writer's `ENCODING`.
 - A `JsonPointer` is made by a read or of tokens, and its field is private, so none holds a text
   that is no pointer. `pointer.tokens()` borrows a token that has no escape.
-- An option is a `usize`, unset where the builder is not given it. A setter called twice keeps the
-  second. It cannot be given the four the suite states below zero; the contract's section The length
-  of a text says what the reader does with them.
-- The builders, their setters and `build` are `const`, so a parser with options can be a `static`.
-  Two parsers are equal where they read the same kind of text and were made of the same options. One
-  given the default as its `max_length` admits what one with none admits, and is not equal to it.
+- An option is a `usize` at 1.0.0, and a `u64` on the port's `main`, unset where the builder is not
+  given it. A setter called twice keeps the second. It cannot be given the four the suite states
+  below zero; the contract's section The length of a text says what the reader does with them.
+- The builders, their setters and `build` are `const`, so a parser with options can be a `static`,
+  and so can a format on the port's `main`. Two parsers are equal where they read the same kind of
+  text and were made of the same options. One given the default as its `max_length` admits what one
+  with none admits, and is not equal to it. Two formats are equal where their form and the lengths
+  in force are, so one given the default as its `max_length` is equal to one given none.
 - The names are imported from `ltr8_jsonpointer`, of the crate `ltr8-jsonpointer`, which needs
   `alloc` and not the standard library. Its one dependency, ltr8-unicode-units, needs `alloc` too.

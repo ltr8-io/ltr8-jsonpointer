@@ -97,8 +97,8 @@ all that its author needs.
     refuses, and no pointer holds such a token;
   - the parent of the pointer of no token, and the value of a token that is no array index or is
     past 2^53 - 1, each as `surface.md` says;
-  - two pointers that are equal have one hash, where the language has one, and a caller who changes
-    the list of tokens he gave or was given changes no pointer;
+  - two pointers that are equal have one hash, where the language has one, and a change to a list
+    of tokens a caller gave or was given changes no pointer;
   - a value that is no pointer, where the type is the host's and can hold one: each function of the
     port that is given a pointer answers of it as `surface.md` says, its write as a fragment among
     them, whose refusal no case states;
