@@ -150,7 +150,13 @@ None.
     takes no refusal: a caller makes its own error of the `Err` with `map_err`.
   - A read folded over the tokens, with no pointer made: the Java, as `readValue`, and on their
     `main`, not released, the TypeScript, as `readValue`, the Python, as `read_value`, the Go, as
-    `ParseValue`, and the Rust, as `read_value`, the fold of each given at the read.
+    `ParseValue`, and the Rust, as `read_value`, the fold of each given at the read. A fold whose
+    last value is the host's null is the caller's fault: the Java's `readValue` and
+    `tryReadValue` throw a `NullPointerException`, and the TypeScript's and the Python's a
+    `TypeError`, so that a read that answers nothing has refused. The Go's and the Rust's answer
+    the fold's `nil` or `None`, which their `error`, `bool`, `Result` and `Option` tell from a
+    refusal (ltr8-io-standards `docs/project-model.md`, A format, The reads). No case states a
+    fold that answers null.
   - The text and the fragment written into a caller's array: the Java's write into a `byte[]` at
     an offset. On their `main`, not released, the Go's format appends to a caller's `[]byte`, and
     the Rust's to a caller's `String` or `Vec<u8>`.
